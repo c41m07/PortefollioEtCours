@@ -1,0 +1,19 @@
+services:
+  portfolio_database:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: portfolio
+      MYSQL_USER: portfolio
+      MYSQL_PASSWORD: ${PORTFOLIO_DB_PASSWORD:?Set PORTFOLIO_DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${PORTFOLIO_DB_ROOT_PASSWORD:?Set PORTFOLIO_DB_ROOT_PASSWORD}
+    ports: ["127.0.0.1:3310:3306"]
+    volumes: ["portfolio_mysql:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 5s
+      retries: 20
+  portfolio_mailer:
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:1026:1025", "127.0.0.1:8026:8025"]
+volumes:
+  portfolio_mysql:
