@@ -7,6 +7,7 @@ import Navbar from './controllers/navbar_controller.js';
 import CursorGlow from './controllers/cursor_glow_controller.js';
 import Feedback from './controllers/feedback_controller.js';
 import Editor from './controllers/editor_controller.js';
+import SkillCarousel from './controllers/skill_carousel_controller.js';
 const app = Application.start();
 for (const [name, controller] of Object.entries({
     typewriter: Typewriter,
@@ -16,6 +17,7 @@ for (const [name, controller] of Object.entries({
     'cursor-glow': CursorGlow,
     feedback: Feedback,
     editor: Editor,
+    'skill-carousel': SkillCarousel,
 })) {
     app.register(name, controller);
 }

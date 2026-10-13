@@ -119,3 +119,12 @@ Formatage de tous les Twig/SCSS/JS applicatifs, lints réutilisables, sélecteur
 Dernier ajustement avant commit : Composer retiré des boîtes à outils, Webpack Encore déplacé au front-end. Douze outils affichés ; Git/Docker restent dans Outils de développement.
 
 SQLite et MongoDB ajoutés à la boîte BDD à la demande de l’éditeur, avec logos locaux. Sélection finale de quatorze outils ; Composer absent, Webpack Encore au front-end.
+
+
+## Carrousels dans les boîtes à outils
+
+Contrôleur Stimulus skill-carousel : un outil visible par carte, intervalle de quatre secondes, boutons précédent/suivant/pause, compteurs, pause au survol/focus/hors écran/onglet masqué. Préférence reduced-motion suivie en direct ; rotation automatique arrêtée et navigation manuelle disponible. Sans JS, toutes les entrées restent visibles et les commandes restent cachées. Timers et observateurs nettoyés à la déconnexion.
+
+Les quatre cartes gardent une hauteur identique sur ordinateur et mobile ; aperçu des logos agrandi à 64 px. Capture visuelle contrôlée, mobile sans débordement (quatre cartes de 426 px de hauteur à 390 px de largeur). Lint front, syntaxe Twig et compilation réussis. Dix tests navigateur réussis, dont progression automatique, maintien des dimensions, pause, navigation manuelle, réduction des animations, fallback sans JS, HTML5 et Axe ; trois tests optionnels ignorés faute d’identifiants/SMTP fournis.
+
+Carrousel affiné : compteur et pause/lecture visibles retirés, deux chevrons SVG discrets intégrés sur les côtés du panneau. Glissement horizontal synchronisé de 650 ms, avec entrée depuis la droite et sortie vers la gauche ; sens inverse pour le bouton précédent. Les panneaux se superposent uniquement pendant la transition, puis un seul reste visible. Animations annulées proprement lors de clics rapides, changement de préférence ou déconnexion. Pause au survol/focus/hors écran conservée, annonce accessible du nom de l’outil sur navigation manuelle. Lints et compilation réussis ; tests des transitions, clics successifs, tailles fixes, réduction des animations, HTML5, Axe et mobile réussis (dix contrôles navigateur au total, trois optionnels ignorés).

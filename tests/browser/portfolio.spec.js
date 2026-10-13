@@ -162,7 +162,9 @@ test('real project screenshots, technology logos and alternating headings', asyn
     const journey = await page.locator('#journey h2').boundingBox();
     expect(skills.x).toBeGreaterThan(about.x + 150);
     expect(journey.x).toBeGreaterThan(projects.x + 150);
-    const tile = page.locator('.technology-tile').filter({ hasText: 'Docker' });
+    const tools = page.locator('.skill-card').filter({ has: page.getByRole('heading', { name: 'Outils de développement', exact: true }) });
+    if (!(await tools.locator('.technology-tile').filter({ hasText: 'Docker' }).isVisible())) await tools.getByRole('button', { name: 'Outil suivant — Outils de développement' }).click();
+    const tile = tools.locator('.technology-tile').filter({ hasText: 'Docker' });
     const name = await tile.locator('span').boundingBox(); const icon = await tile.locator('img').boundingBox();
     expect(icon.y).toBeGreaterThan(name.y + name.height);
     await page.setViewportSize({ width: 390, height: 844 });
@@ -211,4 +213,52 @@ test('mobile menu remains usable without IntersectionObserver', async ({ page })
     await page.keyboard.press('Escape');
     await expect(page.getByRole('button', { name: /Menu/ })).toHaveAttribute('aria-expanded', 'false');
     expect(errors).toEqual([]);
+});
+
+test('toolbox carousels slide horizontally, keep equal heights and pause on hover', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/');
+    await page.locator('#skills').scrollIntoViewIfNeeded();
+    const cards = page.locator('.skill-card');
+    await expect(cards).toHaveCount(4);
+    for (const card of await cards.all()) await expect(card.locator('.technology-tile:visible')).toHaveCount(1);
+    const heights = await cards.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height));
+    expect(Math.max(...heights) - Math.min(...heights)).toBeLessThan(2);
+    const backend = cards.first();
+    const currentTool = backend.locator('.technology-tile:visible:not([aria-hidden="true"]) > span');
+    const initial = await currentTool.innerText();
+    await expect(currentTool).not.toHaveText(initial, { timeout: 6500 });
+    await expect(backend.locator('.technology-tile:visible')).toHaveCount(1);
+    await backend.hover();
+    const paused = await currentTool.innerText();
+    await page.waitForTimeout(4500);
+    await expect(currentTool).toHaveText(paused);
+    await backend.getByRole('button', { name: 'Outil suivant — Back-end' }).click();
+    await expect.poll(() => backend.locator('.technology-tile').evaluateAll(slides => slides.some(slide => slide.getAnimations().length > 0))).toBe(true);
+    await expect(backend.locator('.technology-tile:visible')).toHaveCount(1);
+    await expect(currentTool).not.toHaveText(paused);
+    await backend.getByRole('button', { name: 'Outil suivant — Back-end' }).click();
+    await backend.getByRole('button', { name: 'Outil précédent — Back-end' }).click();
+    await expect(backend.locator('.technology-tile:visible')).toHaveCount(1);
+    expect(await cards.evaluateAll(elements => elements.every(element => Math.abs(element.getBoundingClientRect().height - elements[0].getBoundingClientRect().height) < 2))).toBe(true);
+});
+
+test('toolbox carousels respect reduced motion and work without JavaScript', async ({ browser, page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/');
+    await page.locator('#skills').scrollIntoViewIfNeeded();
+    const card = page.locator('.skill-card').first();
+    const tool = card.locator('.technology-tile:visible > span');
+    await expect(tool).toHaveText('PHP');
+    await page.waitForTimeout(4200);
+    await expect(tool).toHaveText('PHP');
+    await card.getByRole('button', { name: 'Outil suivant — Back-end' }).click();
+    await expect(tool).toHaveText('Symfony');
+    await expect(card.locator('.skill-carousel-counter')).toHaveCount(0);
+    const context = await browser.newContext({ javaScriptEnabled: false });
+    const plain = await context.newPage();
+    await plain.goto(page.url());
+    await expect(plain.locator('.technology-tile:visible')).toHaveCount(14);
+    await expect(plain.locator('.skill-carousel-controls:visible')).toHaveCount(0);
+    await context.close();
 });

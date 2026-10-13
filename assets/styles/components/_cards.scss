@@ -5,6 +5,8 @@
 }
 
 .skill-card {
+    display: flex;
+    flex-direction: column;
     padding: 28px;
     border: 1px solid $border;
     border-radius: 12px;
@@ -32,6 +34,8 @@
 }
 
 .skill-card h3 {
+    min-height: 2.8em;
+    line-height: 1.4;
     font-size: 1.05rem;
     margin-bottom: 16px;
 }
@@ -263,6 +267,93 @@
     font-size: 0.75rem;
     line-height: 1.6;
     margin-bottom: 0;
+}
+
+.skill-card.is-carousel .technology-grid {
+    position: relative;
+    display: block;
+    height: 174px;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid rgba($border, 0.6);
+    border-radius: 8px;
+    background: radial-gradient(ellipse at center, rgba($accent, 0.09), rgba($night, 0.4));
+}
+
+.skill-card.is-carousel .technology-tile {
+    position: absolute;
+    inset: 0;
+    height: 172px;
+    min-height: 0;
+    border: 0;
+    background: transparent;
+    justify-content: center;
+    gap: 22px;
+    padding-inline: 36px;
+    overflow: hidden;
+}
+
+.skill-card.is-carousel .technology-tile span {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    min-height: 2.8em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.skill-card.is-carousel .technology-tile img {
+    width: 64px;
+    height: 64px;
+}
+
+.skill-carousel-stage {
+    position: relative;
+    margin-top: auto;
+}
+
+.skill-carousel-controls {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.skill-carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #9990b0;
+    pointer-events: auto;
+    transition:
+        color 0.25s ease,
+        background 0.25s ease;
+}
+
+.skill-carousel-arrow svg {
+    width: 18px;
+    height: 18px;
+}
+
+.skill-carousel-arrow--previous {
+    left: 3px;
+}
+
+.skill-carousel-arrow--next {
+    right: 3px;
+}
+
+.skill-carousel-arrow:hover,
+.skill-carousel-arrow:focus-visible {
+    color: #d1bfff;
+    background: rgba($accent, 0.07);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
