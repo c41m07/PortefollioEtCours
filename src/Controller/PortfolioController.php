@@ -1,18 +1,21 @@
 <?php
 
 declare(strict_types=1);
+
 namespace App\Controller;
 
 use App\Form\ContactType;
 use App\Repository\ProjectRepository;
-use App\Service\{Profile, ContactMailer};
+use App\Service\ContactMailer;
+use App\Service\Profile;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
-use Symfony\Component\HttpFoundation\{Request, Response};
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactory;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 final class PortfolioController extends AbstractController
 {
@@ -31,6 +34,7 @@ final class PortfolioController extends AbstractController
                 try {
                     $mailer->send($form->getData());
                     $this->addFlash('success', 'Votre message a été envoyé. Merci pour votre prise de contact !');
+
                     return $this->redirectToRoute('app_home', ['_fragment' => 'contact'], 303);
                 } catch (\Throwable $exception) {
                     // Ne pas journaliser le message ni les coordonnées du visiteur.
@@ -42,6 +46,7 @@ final class PortfolioController extends AbstractController
                 $status = 422;
             }
         }
+
         return $this->render('portfolio/index.html.twig', ['projects' => $projects->findPublished(), 'profile' => $profile->data(), 'contact' => $form], new Response(status: $status));
     }
 
@@ -49,7 +54,10 @@ final class PortfolioController extends AbstractController
     public function project(string $slug, ProjectRepository $projects, Profile $profile): Response
     {
         $project = $projects->findOneBy(['slug' => $slug, 'isPublished' => true]);
-        if (!$project) { throw $this->createNotFoundException(); }
+        if (!$project) {
+            throw $this->createNotFoundException();
+        }
+
         return $this->render('portfolio/project.html.twig', ['project' => $project, 'projects' => $projects->findPublished(), 'profile' => $profile->data()]);
     }
 

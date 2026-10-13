@@ -1,8 +1,12 @@
 <?php
 
 declare(strict_types=1);
+
 namespace App\Command;
-use App\Entity\{Category, Technology, Project};
+
+use App\Entity\Category;
+use App\Entity\Project;
+use App\Entity\Technology;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -13,18 +17,24 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 #[AsCommand(name: 'app:import-legacy', description: 'Import documented legacy projects without overwriting existing content.')]
 final class ImportLegacyCommand extends Command
 {
-    public function __construct(private EntityManagerInterface $em) { parent::__construct(); }
+    public function __construct(private EntityManagerInterface $em)
+    {
+        parent::__construct();
+    }
+
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $categories = [];
         foreach (['front-end' => 'Front-end', 'javascript' => 'JavaScript'] as $slug => $name) {
             $category = $this->em->getRepository(Category::class)->findOneBy(['slug' => $slug]) ?? (new Category())->setName($name)->setSlug($slug);
-            $this->em->persist($category); $categories[$slug] = $category;
+            $this->em->persist($category);
+            $categories[$slug] = $category;
         }
         $technologies = [];
         foreach (['html' => 'HTML', 'css' => 'CSS', 'javascript' => 'JavaScript', 'bootstrap' => 'Bootstrap', 'photosphere' => 'Photo Sphere Viewer'] as $slug => $name) {
             $technology = $this->em->getRepository(Technology::class)->findOneBy(['slug' => $slug]) ?? (new Technology())->setName($name)->setSlug($slug)->setCategory('Front-end');
-            $this->em->persist($technology); $technologies[$slug] = $technology;
+            $this->em->persist($technology);
+            $technologies[$slug] = $technology;
         }
         $items = [
             ['slug' => 'todo-list', 'title' => 'Todo list', 'category' => 'javascript', 'image' => '/images/todo.webp', 'tech' => ['html', 'css', 'javascript'],
@@ -57,14 +67,24 @@ final class ImportLegacyCommand extends Command
         ];
         $count = 0;
         foreach ($items as $order => $item) {
-            if ($this->em->getRepository(Project::class)->findOneBy(['slug' => $item['slug']])) { continue; }
+            if ($this->em->getRepository(Project::class)->findOneBy(['slug' => $item['slug']])) {
+                continue;
+            }
             $project = (new Project())->setTitle($item['title'])->setSlug($item['slug'])->setSummary($item['summary'])
                 ->setDescription($item['summary'])->setCategory($categories[$item['category']])->setFeaturedImage($item['image'])
-                ->setIsPublished(true)->setIsFeatured($order === 0)->setDisplayOrder($order);
-            foreach (['context', 'objectives', 'features', 'architecture', 'challenges', 'solutions', 'skills'] as $field) { $project->{'set'.ucfirst($field)}($item[$field]); }
-            foreach ($item['tech'] as $slug) { $project->addTechnology($technologies[$slug]); }
-            $this->em->persist($project); ++$count;
+                ->setIsPublished(true)->setIsFeatured(0 === $order)->setDisplayOrder($order);
+            foreach (['context', 'objectives', 'features', 'architecture', 'challenges', 'solutions', 'skills'] as $field) {
+                $project->{'set'.ucfirst($field)}($item[$field]);
+            }
+            foreach ($item['tech'] as $slug) {
+                $project->addTechnology($technologies[$slug]);
+            }
+            $this->em->persist($project);
+            ++$count;
         }
-        $this->em->flush(); (new SymfonyStyle($input, $output))->success(sprintf('%d projects imported; existing records preserved.', $count)); return Command::SUCCESS;
+        $this->em->flush();
+        (new SymfonyStyle($input, $output))->success(sprintf('%d projects imported; existing records preserved.', $count));
+
+        return Command::SUCCESS;
     }
 }

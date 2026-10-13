@@ -1,6 +1,6 @@
 :root { color-scheme: dark; --pointer-x: 50%; --pointer-y: 25%; }
 html { scroll-behavior: smooth; scroll-padding-top: 100px; }
-body { overflow-x: clip; -webkit-font-smoothing: antialiased; }
+body { background: $night; color: $text; overflow-x: clip; -webkit-font-smoothing: antialiased; }
 a { color: inherit; text-decoration: none; }
 a:hover { color: $accent; }
 button, a, input, textarea { -webkit-tap-highlight-color: transparent; }

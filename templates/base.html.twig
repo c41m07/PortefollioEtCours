@@ -7,12 +7,12 @@
     {% set page_description %}{% block description %}Développeur web Full Stack à Quimper. Découvrez mon parcours, mes compétences PHP, Symfony et JavaScript, et mes projets documentés.{% endblock %}{% endset %}
     <title>{% block title %}Kévin · Développeur Web Full Stack à Quimper{% endblock %}</title>
     <meta name="description" content="{{ page_description|striptags|trim }}">
-    <link rel="canonical" href="{{ absolute_url(path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params'))) }}">
+    {% if app.request.attributes.get('_route') %}<link rel="canonical" href="{{ absolute_url(path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params'))) }}">{% endif %}
     <meta property="og:title" content="{{ page_title|striptags|trim }}">
     <meta property="og:description" content="{{ page_description|striptags|trim }}">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="{{ absolute_url(path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params'))) }}">
-    <meta property="og:image" content="{{ absolute_url(asset('images/social.svg')) }}">
+    {% if app.request.attributes.get('_route') %}<meta property="og:url" content="{{ absolute_url(path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params'))) }}">{% endif %}
+    <meta property="og:image" content="{{ absolute_url(asset('images/social.png')) }}">
     <meta name="theme-color" content="#080A14">
     {% if app.request.attributes.get('_route') == 'app_login' %}<meta name="robots" content="noindex,nofollow">{% endif %}
     {{ encore_entry_link_tags('app') }}

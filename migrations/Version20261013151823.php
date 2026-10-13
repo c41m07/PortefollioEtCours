@@ -30,6 +30,7 @@ final class Version20261013151823 extends AbstractMigration
             $this->addSql('ALTER TABLE project ADD CONSTRAINT FK_2FB3D0EE12469DE2 FOREIGN KEY (category_id) REFERENCES category (id)');
             $this->addSql('ALTER TABLE project_technology ADD CONSTRAINT FK_ECC5297F166D1F9C FOREIGN KEY (project_id) REFERENCES project (id) ON DELETE CASCADE');
             $this->addSql('ALTER TABLE project_technology ADD CONSTRAINT FK_ECC5297F4235D463 FOREIGN KEY (technology_id) REFERENCES technology (id) ON DELETE CASCADE');
+
             return;
         }
         $this->abortIf(!$this->connection->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\SQLitePlatform, 'Only MySQL and SQLite are supported.');
@@ -57,6 +58,5 @@ final class Version20261013151823 extends AbstractMigration
         $this->addSql('DROP TABLE category');
         $this->addSql('DROP TABLE technology');
         $this->addSql('DROP TABLE user');
-
     }
 }

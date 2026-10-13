@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+
 namespace App\Service;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -14,7 +15,8 @@ final class ContactMailer
         #[Autowire('%env(CONTACT_FROM)%')] private string $from,
         #[Autowire('%env(CONTACT_TO)%')] private string $to,
         #[Autowire('%env(MAILER_DSN)%')] private string $dsn,
-    ) {}
+    ) {
+    }
 
     public function send(array $data): void
     {

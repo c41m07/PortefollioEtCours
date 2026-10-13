@@ -72,3 +72,16 @@ yarn-error.log
 /phpunit.xml
 /.phpunit.cache/
 ###< phpunit/phpunit ###
+
+###> friendsofphp/php-cs-fixer ###
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+###< friendsofphp/php-cs-fixer ###
+
+/test-results/
+/playwright-report/
+
+# Versioned defaults only (no secrets)
+!/.env
+!/.env.test
+/docs/generated-recipes/

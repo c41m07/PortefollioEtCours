@@ -1,12 +1,14 @@
 <?php
 
 declare(strict_types=1);
+
 namespace App\Controller;
+
+use App\Service\Profile;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Authentication\AuthenticationUtils;
-use App\Service\Profile;
 
 final class SecurityController extends AbstractController
 {
@@ -15,6 +17,10 @@ final class SecurityController extends AbstractController
     {
         return $this->render('security/login.html.twig', ['last_username' => $auth->getLastUsername(), 'error' => $auth->getLastAuthenticationError(), 'profile' => $profile->data()]);
     }
+
     #[Route('/deconnexion', name: 'app_logout', methods: ['POST'])]
-    public function logout(): never { throw new \LogicException('Handled by firewall.'); }
+    public function logout(): never
+    {
+        throw new \LogicException('Handled by firewall.');
+    }
 }

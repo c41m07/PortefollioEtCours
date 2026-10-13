@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace App\Entity;
 
-use Doctrine\ORM\Mapping as ORM;
-use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
+use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: \App\Repository\ProjectRepository::class)]
 #[ORM\HasLifecycleCallbacks]
@@ -18,7 +18,10 @@ class Project
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
     private ?int $id = null;
 
-    public function getId(): ?int { return $this->id; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
 
     #[ORM\Column(length: 180)]
     #[Assert\NotBlank]
@@ -98,6 +101,7 @@ class Project
     public function setTitle(string $title): self
     {
         $this->title = $title;
+
         return $this;
     }
 
@@ -109,6 +113,7 @@ class Project
     public function setSlug(string $slug): self
     {
         $this->slug = $slug;
+
         return $this;
     }
 
@@ -120,6 +125,7 @@ class Project
     public function setSummary(string $summary): self
     {
         $this->summary = $summary;
+
         return $this;
     }
 
@@ -131,6 +137,7 @@ class Project
     public function setDescription(string $description): self
     {
         $this->description = $description;
+
         return $this;
     }
 
@@ -142,6 +149,7 @@ class Project
     public function setContext(string $context): self
     {
         $this->context = $context;
+
         return $this;
     }
 
@@ -153,6 +161,7 @@ class Project
     public function setObjectives(string $objectives): self
     {
         $this->objectives = $objectives;
+
         return $this;
     }
 
@@ -164,6 +173,7 @@ class Project
     public function setFeatures(string $features): self
     {
         $this->features = $features;
+
         return $this;
     }
 
@@ -175,6 +185,7 @@ class Project
     public function setArchitecture(string $architecture): self
     {
         $this->architecture = $architecture;
+
         return $this;
     }
 
@@ -186,6 +197,7 @@ class Project
     public function setChallenges(string $challenges): self
     {
         $this->challenges = $challenges;
+
         return $this;
     }
 
@@ -197,6 +209,7 @@ class Project
     public function setSolutions(string $solutions): self
     {
         $this->solutions = $solutions;
+
         return $this;
     }
 
@@ -208,6 +221,7 @@ class Project
     public function setSkills(string $skills): self
     {
         $this->skills = $skills;
+
         return $this;
     }
 
@@ -219,6 +233,7 @@ class Project
     public function setFeaturedImage(?string $featuredImage): self
     {
         $this->featuredImage = $featuredImage;
+
         return $this;
     }
 
@@ -230,6 +245,7 @@ class Project
     public function setGithubUrl(?string $githubUrl): self
     {
         $this->githubUrl = $githubUrl;
+
         return $this;
     }
 
@@ -241,6 +257,7 @@ class Project
     public function setDemoUrl(?string $demoUrl): self
     {
         $this->demoUrl = $demoUrl;
+
         return $this;
     }
 
@@ -252,6 +269,7 @@ class Project
     public function setIsPublished(bool $isPublished): self
     {
         $this->isPublished = $isPublished;
+
         return $this;
     }
 
@@ -263,6 +281,7 @@ class Project
     public function setIsFeatured(bool $isFeatured): self
     {
         $this->isFeatured = $isFeatured;
+
         return $this;
     }
 
@@ -274,6 +293,7 @@ class Project
     public function setDisplayOrder(int $displayOrder): self
     {
         $this->displayOrder = $displayOrder;
+
         return $this;
     }
 
@@ -285,6 +305,7 @@ class Project
     public function setCategory(?Category $category): self
     {
         $this->category = $category;
+
         return $this;
     }
 
@@ -308,28 +329,69 @@ class Project
         $this->createdAt = $this->updatedAt = new \DateTimeImmutable();
     }
 
-    public function getTechnologies(): Collection { return $this->technologies; }
+    public function getTechnologies(): Collection
+    {
+        return $this->technologies;
+    }
+
     public function addTechnology(Technology $technology): self
     {
-        if (!$this->technologies->contains($technology)) { $this->technologies->add($technology); }
+        if (!$this->technologies->contains($technology)) {
+            $this->technologies->add($technology);
+        }
+
         return $this;
     }
-    public function removeTechnology(Technology $technology): self { $this->technologies->removeElement($technology); return $this; }
-    public function getImages(): Collection { return $this->images; }
+
+    public function removeTechnology(Technology $technology): self
+    {
+        $this->technologies->removeElement($technology);
+
+        return $this;
+    }
+
+    public function getImages(): Collection
+    {
+        return $this->images;
+    }
+
     public function addImage(ProjectImage $image): self
     {
-        if (!$this->images->contains($image)) { $this->images->add($image); $image->setProject($this); }
+        if (!$this->images->contains($image)) {
+            $this->images->add($image);
+            $image->setProject($this);
+        }
+
         return $this;
     }
+
     public function removeImage(ProjectImage $image): self
     {
-        if ($this->images->removeElement($image) && $image->getProject() === $this) { $image->setProject(null); }
+        if ($this->images->removeElement($image) && $image->getProject() === $this) {
+            $image->setProject(null);
+        }
+
         return $this;
     }
-    public function getCreatedAt(): \DateTimeImmutable { return $this->createdAt; }
-    public function getUpdatedAt(): \DateTimeImmutable { return $this->updatedAt; }
-    #[ORM\PreUpdate]
-    public function touch(): void { $this->updatedAt = new \DateTimeImmutable(); }
-    public function __toString(): string { return $this->title; }
 
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
+    public function getUpdatedAt(): \DateTimeImmutable
+    {
+        return $this->updatedAt;
+    }
+
+    #[ORM\PreUpdate]
+    public function touch(): void
+    {
+        $this->updatedAt = new \DateTimeImmutable();
+    }
+
+    public function __toString(): string
+    {
+        return $this->title;
+    }
 }

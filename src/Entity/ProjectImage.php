@@ -6,7 +6,6 @@ namespace App\Entity;
 
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
 #[ORM\Entity]
 class ProjectImage
@@ -14,7 +13,10 @@ class ProjectImage
     #[ORM\Id, ORM\GeneratedValue, ORM\Column]
     private ?int $id = null;
 
-    public function getId(): ?int { return $this->id; }
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
 
     #[ORM\ManyToOne(inversedBy: 'images')]
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
@@ -44,6 +46,7 @@ class ProjectImage
     public function setProject(?Project $project): self
     {
         $this->project = $project;
+
         return $this;
     }
 
@@ -55,6 +58,7 @@ class ProjectImage
     public function setImagePath(string $imagePath): self
     {
         $this->imagePath = $imagePath;
+
         return $this;
     }
 
@@ -66,6 +70,7 @@ class ProjectImage
     public function setAltText(string $altText): self
     {
         $this->altText = $altText;
+
         return $this;
     }
 
@@ -77,9 +82,12 @@ class ProjectImage
     public function setDisplayOrder(int $displayOrder): self
     {
         $this->displayOrder = $displayOrder;
+
         return $this;
     }
 
-    public function __toString(): string { return $this->altText; }
-
+    public function __toString(): string
+    {
+        return $this->altText;
+    }
 }

@@ -1,5 +1,6 @@
 {
   "devDependencies": {
+    "@axe-core/playwright": "^4.13.0",
     "@babel/core": "^8.0.0",
     "@babel/preset-env": "^8.0.0",
     "@playwright/test": "^1.56.0",
