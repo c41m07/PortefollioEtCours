@@ -1,0 +1,26 @@
+:root { color-scheme: dark; --pointer-x: 50%; --pointer-y: 25%; }
+html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+body { overflow-x: clip; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+a:hover { color: $accent; }
+button, a, input, textarea { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid #c5b4ff !important; outline-offset: 5px; box-shadow: none; }
+::selection { background: #59428f; color: white; }
+[hidden] { display: none !important; }
+.skip-link { position: fixed; top: -100px; left: 20px; background: $accent; color: $night; padding: 16px; z-index: 100; }
+.skip-link:focus { top: 12px; }
+.section { padding-block: 112px; scroll-margin-top: 30px; }
+.section-surface { background: $secondary-surface; border-block: 1px solid rgba($border,.45); }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 32px; margin-bottom: 48px; }
+.section-heading > p { color: $muted; font-size: 1.05rem; line-height: 1.8; }
+.section-intro { color: $muted; font-size: 1.1rem; max-width: 440px; margin-top: 25px; line-height: 1.9; }
+.reveal-pending { opacity: 0; transform: translateY(22px); }
+.reveal-visible { opacity: 1; transform: none; transition: opacity .7s ease, transform .7s ease; }
+.site-footer { padding: 36px 0; border-top: 1px solid $border; color: $muted; font-size: .8rem; }
+.footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 24px; }
+.footer-inner p { margin: 0; }
+.footer-inner > div { display: flex; gap: 24px; }
+.honeypot { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.alert a, .privacy-note a, .legal-content a { text-decoration: underline; }
+@media (max-width: 767px) { .section { padding-block: 72px; } .section-heading, .footer-inner { flex-direction: column; align-items: flex-start; } .section-heading > p { margin: 0; } .footer-inner > div { flex-wrap: wrap; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } .reveal-pending { opacity: 1; transform: none; } }

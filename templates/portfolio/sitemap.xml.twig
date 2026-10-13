@@ -1,0 +1,2 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>{{ url('app_home') }}</loc></url><url><loc>{{ url('app_legal') }}</loc></url>{% for project in projects %}<url><loc>{{ url('app_project', {slug: project.slug}) }}</loc><lastmod>{{ project.updatedAt|date('Y-m-d') }}</lastmod></url>{% endfor %}</urlset>

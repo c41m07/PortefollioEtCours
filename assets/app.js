@@ -1,0 +1,10 @@
+import './styles/app.scss';
+import { Application } from '@hotwired/stimulus';
+import Typewriter from './controllers/typewriter_controller';
+import Reveal from './controllers/reveal_controller';
+import ProjectFilter from './controllers/project_filter_controller';
+import Navbar from './controllers/navbar_controller';
+import CursorGlow from './controllers/cursor_glow_controller';
+import Feedback from './controllers/feedback_controller';
+const app = Application.start();
+for (const [name, controller] of Object.entries({ typewriter: Typewriter, reveal: Reveal, 'project-filter': ProjectFilter, navbar: Navbar, 'cursor-glow': CursorGlow, feedback: Feedback })) app.register(name, controller);

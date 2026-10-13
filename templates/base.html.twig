@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% set page_title = block('title') %}
+    {% set page_description %}{% block description %}Développeur web Full Stack à Quimper. Découvrez mon parcours, mes compétences PHP, Symfony et JavaScript, et mes projets documentés.{% endblock %}{% endset %}
+    <title>{% block title %}Kévin · Développeur Web Full Stack à Quimper{% endblock %}</title>
+    <meta name="description" content="{{ page_description|striptags|trim }}">
+    <link rel="canonical" href="{{ absolute_url(path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params'))) }}">
+    <meta property="og:title" content="{{ page_title|striptags|trim }}">
+    <meta property="og:description" content="{{ page_description|striptags|trim }}">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="{{ absolute_url(path(app.request.attributes.get('_route'), app.request.attributes.get('_route_params'))) }}">
+    <meta property="og:image" content="{{ absolute_url(asset('images/social.svg')) }}">
+    <meta name="theme-color" content="#080A14">
+    {% if app.request.attributes.get('_route') == 'app_login' %}<meta name="robots" content="noindex,nofollow">{% endif %}
+    {{ encore_entry_link_tags('app') }}
+    {{ encore_entry_script_tags('app', attributes={defer: true}) }}
+    {% block head %}{% endblock %}
+</head>
+<body data-controller="cursor-glow">
+<a class="skip-link" href="#main">Aller au contenu</a>
+{% include 'components/header.html.twig' %}
+<main id="main" tabindex="-1">{% block body %}{% endblock %}</main>
+{% include 'components/footer.html.twig' %}
+</body>
+</html>

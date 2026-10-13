@@ -1,0 +1,9 @@
+h1, h2, h3 { font-weight: 650; letter-spacing: -.045em; }
+h2 { font-size: clamp(2rem, 3.8vw, 3rem); line-height: 1.2; }
+h3 { letter-spacing: -.025em; }
+p { line-height: 1.8; }
+.eyebrow { font-size: .7rem; font-weight: 650; letter-spacing: .17em; color: $accent; margin-bottom: 22px; }
+.muted { color: $muted; }
+.accent { color: $accent; }
+.gradient-text { background: linear-gradient(110deg, #c2aaff, #9675ff 65%, #8397ff); background-clip: text; color: transparent; }
+.lead { font-size: 1.3rem; font-weight: 400; line-height: 1.7; }
