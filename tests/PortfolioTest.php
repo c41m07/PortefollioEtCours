@@ -20,6 +20,7 @@ final class PortfolioTest extends WebTestCase
         $this->browser->disableReboot();
         $this->em = self::getContainer()->get(EntityManagerInterface::class);
         $this->em->getConnection()->beginTransaction();
+        Fixtures\ProjectFixture::load($this->em);
     }
 
     protected function tearDown(): void
@@ -30,30 +31,31 @@ final class PortfolioTest extends WebTestCase
         parent::tearDown();
     }
 
-    public function testHomeAndProjectCaseStudy(): void
+    public function testHomeLinksToExternalProjectAndKeepsOptionalCaseStudy(): void
     {
         $this->browser->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertSelectorCount(1, 'h1');
         self::assertSelectorCount(3, '.project-card');
         self::assertSelectorExists('form input[name="contact[_token]"]');
-        $this->browser->clickLink('Todo list ↗');
+        self::assertSelectorExists('.project-card h3 a[href="http://external-project.localhost"]');
+        $this->browser->request('GET', '/projets/test-alpha');
         self::assertResponseIsSuccessful();
-        self::assertSelectorTextContains('h1', 'Todo list');
+        self::assertSelectorTextContains('h1', 'Test Alpha');
         self::assertSelectorExists('#architecture');
     }
 
     public function testUnpublishedProjectIsHiddenEverywhere(): void
     {
-        $project = $this->em->getRepository(Project::class)->findOneBy(['slug' => 'todo-list']);
+        $project = $this->em->getRepository(Project::class)->findOneBy(['slug' => 'test-alpha']);
         $project->setIsPublished(false);
         $this->em->flush();
-        $this->browser->request('GET', '/projets/todo-list');
+        $this->browser->request('GET', '/projets/test-alpha');
         self::assertResponseStatusCodeSame(404);
         $this->browser->request('GET', '/');
         self::assertSelectorCount(2, '.project-card');
         $this->browser->request('GET', '/sitemap.xml');
-        self::assertStringNotContainsString('todo-list', $this->browser->getResponse()->getContent());
+        self::assertStringNotContainsString('test-alpha', $this->browser->getResponse()->getContent());
     }
 
     public function testSeoAndLegalPages(): void
@@ -109,11 +111,13 @@ final class PortfolioTest extends WebTestCase
         $this->browser->loginUser($user);
         $this->browser->request('GET', '/admin/project/new');
         self::assertResponseIsSuccessful();
-        $this->browser->submitForm('Create', ['Project[title]' => 'Functional project', 'Project[slug]' => 'functional-project', 'Project[summary]' => 'Project created through the admin form.', 'Project[category]' => '1', 'Project[displayOrder]' => '5', 'Project[isPublished]' => true]);
+        $this->browser->submitForm('Create', ['Project[title]' => 'Functional project', 'Project[slug]' => 'functional-project', 'Project[summary]' => 'Project created through the admin form.', 'Project[category]' => (string) $this->em->getRepository(\App\Entity\Category::class)->findOneBy(['slug' => 'front-end'])->getId(), 'Project[displayOrder]' => '5', 'Project[isPublished]' => true, 'Project[demoUrl]' => 'https://example.test/functional-project']);
         self::assertResponseRedirects();
         $this->browser->request('GET', '/projets/functional-project');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Functional project');
+        $this->browser->request('GET', '/');
+        self::assertSelectorExists('.project-card h3 a[href="https://example.test/functional-project"]');
     }
 
     public function testAdminImageUploadAndGallery(): void
@@ -125,13 +129,13 @@ final class PortfolioTest extends WebTestCase
         $this->browser->loginUser($user);
         $this->browser->request('GET', '/admin/project-image/new');
         self::assertResponseIsSuccessful();
-        $this->browser->submitForm('Create', ['ProjectImage[project]' => '1', 'ProjectImage[altText]' => 'Test gallery capture', 'ProjectImage[displayOrder]' => 0, 'ProjectImage[imagePath][file]' => dirname(__DIR__).'/public/images/todo.webp']);
+        $this->browser->submitForm('Create', ['ProjectImage[project]' => (string) $this->em->getRepository(Project::class)->findOneBy(['slug' => 'test-alpha'])->getId(), 'ProjectImage[altText]' => 'Test gallery capture', 'ProjectImage[displayOrder]' => 0, 'ProjectImage[imagePath][file]' => __DIR__.'/Fixtures/pixel.png']);
         self::assertResponseRedirects();
         $image = $this->em->getRepository(\App\Entity\ProjectImage::class)->findOneBy(['altText' => 'Test gallery capture']);
         self::assertNotNull($image);
         self::assertStringStartsWith('uploads/', $image->getImagePath());
         self::assertFileExists(dirname(__DIR__).'/public/'.$image->getImagePath());
-        $this->browser->request('GET', '/projets/todo-list');
+        $this->browser->request('GET', '/projets/test-alpha');
         self::assertSelectorExists('img[alt="Test gallery capture"]');
         unlink(dirname(__DIR__).'/public/'.$image->getImagePath());
     }
@@ -169,5 +173,57 @@ final class PortfolioTest extends WebTestCase
         self::assertSame('visitor@example.test', $sent[0]->getOriginalMessage()->getReplyTo()[0]->getAddress());
         $this->browser->followRedirect();
         self::assertSelectorTextContains('[role="status"]', 'Votre message a été envoyé');
+    }
+
+    public function testPublishedProjectRequiresSafeExternalUrl(): void
+    {
+        $project = $this->em->getRepository(Project::class)->findOneBy(['slug' => 'test-alpha']);
+        $validator = self::getContainer()->get(\Symfony\Component\Validator\Validator\ValidatorInterface::class);
+        $project->setDemoUrl(null);
+        self::assertCount(1, $validator->validate($project));
+        $project->setDemoUrl('javascript:alert(1)');
+        self::assertGreaterThan(0, count($validator->validate($project)));
+        $project->setDemoUrl('http://orvion.localhost');
+        self::assertCount(0, $validator->validate($project));
+        $project->setIsPublished(false)->setDemoUrl(null);
+        self::assertCount(0, $validator->validate($project));
+    }
+
+    public function testEmptyCatalogueAndProjectsWithoutLinks(): void
+    {
+        foreach ($this->em->getRepository(Project::class)->findAll() as $project) {
+            $project->setDemoUrl(null);
+        }
+        $this->em->flush();
+        $this->browser->request('GET', '/');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(0, '.project-card');
+        self::assertSelectorTextContains('#projects', 'Les projets seront présentés ici prochainement.');
+    }
+
+    public function testRestoringExamplesPreservesContentAndKeepsDrafts(): void
+    {
+        $root = sys_get_temp_dir().'/portfolio-restore-test-'.bin2hex(random_bytes(8));
+        $archive = $root.'/archive';
+        mkdir($archive.'/files/public/images', 0700, true);
+        copy(__DIR__.'/Fixtures/pixel.png', $archive.'/files/public/images/restored.png');
+        $connection = $this->em->getConnection();
+        $row = $connection->fetchAssociative('SELECT * FROM project WHERE slug = ?', ['test-alpha']);
+        $row['slug'] = 'restored-fixture';
+        $row['featured_image'] = '/images/restored.png';
+        $data = ['version' => 1, 'projects' => [$row], 'categories' => $connection->fetchAllAssociative('SELECT * FROM category'), 'technologies' => [], 'project_images' => [], 'project_technology' => []];
+        file_put_contents($archive.'/projects.json', json_encode($data, JSON_THROW_ON_ERROR));
+        $tester = new \Symfony\Component\Console\Tester\CommandTester(new \App\Command\RestoreProjectExamplesCommand($this->em, $root.'/destination'));
+        try {
+            self::assertSame(0, $tester->execute(['archive' => $archive]));
+            $restored = $this->em->getRepository(Project::class)->findOneBy(['slug' => 'restored-fixture']);
+            self::assertNotNull($restored);
+            self::assertFalse($restored->isPublished());
+            self::assertFileExists($root.'/destination/public/images/restored.png');
+            self::assertSame(0, $tester->execute(['archive' => $archive]));
+            self::assertCount(4, $this->em->getRepository(Project::class)->findAll());
+        } finally {
+            (new \Symfony\Component\Filesystem\Filesystem())->remove($root);
+        }
     }
 }

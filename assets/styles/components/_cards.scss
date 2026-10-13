@@ -8,7 +8,6 @@
 .project-card:hover, .project-card:focus-within { border-color: rgba($accent,.65); box-shadow: 0 16px 40px rgba(0,0,0,.25); }
 .project-visual { position: relative; display: block; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid $border; background: #111325; }
 .project-visual img { width: 100%; height: 100%; object-fit: cover; transition: transform .4s; }
-.visual-todo-list img { object-position: top; }
 .visual-link { position: absolute; bottom: 16px; right: 16px; width: 35px; height: 35px; display: grid; place-items: center; background: $night; border: 1px solid $border; border-radius: 50%; }
 .project-placeholder { display: flex; flex-direction: column; justify-content: center; gap: 14px; height: 100%; padding: 32px; color: #c7b9f0; background: radial-gradient(ellipse at bottom right, #372857, transparent); font-family: monospace; font-size: 1.1rem; }
 .code-label { color: $muted; letter-spacing: .12em; font-size: .6rem; }

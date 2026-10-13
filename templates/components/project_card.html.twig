@@ -1,11 +1,11 @@
 <article class="project-card" data-project-filter-target="item" data-category="{{ project.category.slug }}" data-controller="reveal">
-    <a class="project-visual visual-{{ project.slug }}" href="{{ path('app_project', {slug: project.slug}) }}" tabindex="-1" aria-hidden="true">
-        {% if project.featuredImage %}<img src="{{ asset(project.featuredImage) }}" alt="" loading="lazy" width="1400" height="900">{% else %}<span class="project-placeholder"><span class="code-label">HTML / CSS</span><span>&lt;mon-parcours /&gt;</span><small>Du contenu à l’interface.</small></span>{% endif %}
+    <a class="project-visual visual-{{ project.slug }}" href="{{ project.demoUrl }}" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+        {% if project.featuredImage %}<img src="{{ asset(project.featuredImage) }}" alt="" loading="lazy" width="1400" height="900">{% else %}<span class="project-placeholder"><span class="code-label">PROJET EXTERNE</span><span>&lt;{{ project.slug }} /&gt;</span><small>{{ project.category.name }}</small></span>{% endif %}
         <span class="visual-link" aria-hidden="true">↗</span>
     </a>
     <div class="project-content"><div class="project-meta"><span>{{ project.category.name }}</span>{% if project.featured %}<span class="accent">À découvrir</span>{% endif %}</div>
-    <h3><a href="{{ path('app_project', {slug: project.slug}) }}">{{ project.title }} <span aria-hidden="true">↗</span></a></h3>
+    <h3><a href="{{ project.demoUrl }}" rel="noopener noreferrer">{{ project.title }} <span aria-hidden="true">↗</span></a></h3>
     <p>{{ project.summary }}</p><ul class="tech-tags" aria-label="Technologies">{% for technology in project.technologies %}<li>{{ technology.name }}</li>{% endfor %}</ul>
-    {% if project.githubUrl or project.demoUrl %}<div class="project-links">{% if project.githubUrl %}<a href="{{ project.githubUrl }}" rel="noopener noreferrer">Code GitHub ↗</a>{% endif %}{% if project.demoUrl %}<a href="{{ project.demoUrl }}" rel="noopener noreferrer">Démonstration ↗</a>{% endif %}</div>{% endif %}
+    {% if project.githubUrl or project.description %}<div class="project-links">{% if project.githubUrl %}<a href="{{ project.githubUrl }}" rel="noopener noreferrer">Code GitHub ↗</a>{% endif %}<a href="{{ path('app_project', {slug: project.slug}) }}">Étude de cas</a></div>{% endif %}
     </div>
 </article>

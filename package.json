@@ -9,7 +9,6 @@
     "core-js": "^3.49.0",
     "sass": "^1.93.0",
     "sass-loader": "^16.0.0",
-    "sharp": "^0.35.5",
     "webpack": "^5.82",
     "webpack-cli": "^7.0.0"
   },
@@ -20,8 +19,7 @@
     "dev": "encore dev",
     "watch": "encore dev --watch",
     "build": "encore production",
-    "test:e2e": "playwright test",
-    "images": "node scripts/optimize-images.mjs"
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@hotwired/stimulus": "^3.2.2",

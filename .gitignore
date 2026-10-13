@@ -85,3 +85,6 @@ yarn-error.log
 !/.env
 !/.env.test
 /docs/generated-recipes/
+
+# Recoverable local project examples
+/.local/

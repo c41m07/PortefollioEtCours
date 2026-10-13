@@ -21,12 +21,18 @@ Seule la racine **public/** doit être exposée par le serveur web. Le serveur P
 ## Contenu
 
 - `config/portfolio.yaml` : disponibilité, parcours, groupes de compétences, liens professionnels, photo et CV facultatifs. Publier uniquement des médias et coordonnées validés ; utiliser des chemins publics pour photo/CV.
-- `/admin` : projets, technologies, catégories, images de galerie, ordre, publication et mise en avant. Les champs longs acceptent du texte simple et des sauts de ligne, échappés par Twig.
+- `/admin` : projets externes, technologies, catégories, images de galerie, ordre, publication et mise en avant. Renseigner **Lien externe du projet** : le titre et l’image de la carte ouvrent directement cette URL (HTTPS ou HTTP pour vos sites locaux). Une URL est nécessaire pour publier ; une fiche peut rester en brouillon sans URL. Les textes longs de l’étude de cas sont facultatifs. Les champs longs acceptent du texte simple et des sauts de ligne, échappés par Twig.
 - Images administrées : JPEG, PNG ou WebP, 5 Mo maximum, dimensions limitées, noms UUID. Les images remplacées sont conservées ; sauvegarder `public/uploads/` et la base. Optimiser les médias avant publication.
-- `make import` : import idempotent des trois réalisations documentées (Todo list, musée virtuel, CV HTML/CSS), sans écraser les enregistrements existants. Les autres projets cités ne sont pas inventés. Aucun dépôt ou démonstration externe n’est renseigné sans preuve.
-- `scripts/optimize-images.mjs` : génère les WebP des médias historiques sans modifier les originaux ; `npm run images`.
 
-`Cours/`, `src/pages/`, `src/asset/`, `src/components/` et `index.html` sont préservés hors de la racine publique. Le CV original et sa capture ne sont pas publiés : ils peuvent contenir des coordonnées personnelles. L’ancien formulaire simulé n’est plus utilisé. Les démonstrations historiques restent disponibles dans les sources et nécessitent une revue avant publication. Le panorama du musée est un média du prototype, pas une capture d’une nouvelle application.
+Les anciens exemples sont désormais conservés dans **`.local/project-examples/20261013-161026/`**, dossier privé ignoré par Git. Il contient les 40 fichiers d’origine sous `files/`, leurs empreintes vérifiées, l’export des trois fiches de l’ancienne base SQLite (`projects.json`) et l’état des exemples MySQL au moment de l’archivage (`mysql-examples.json`, catalogue déjà vide). Le dossier `Cours/` reste en place. Aucun projet ou compte utilisateur de la base MySQL n’a été supprimé pendant l’archivage.
+
+Pour récupérer les sources, copier les fichiers souhaités depuis `files/`. Pour restaurer les fiches comme **brouillons**, sans écraser un projet ou une image existants :
+
+```bash
+php bin/console app:restore-project-examples .local/project-examples/20261013-161026
+```
+
+La commande restaure les catégories, technologies et médias nécessaires. Les données originales (y compris les dates) restent intégralement dans l’export ; les brouillons importés ont de nouvelles dates de création. Aucun import d’exemples ne s’exécute au lancement, à l’installation ou dans la base applicative pendant les tests. Sauvegarder ce dossier séparément : Git ne le conservera pas dans les nouveaux commits, et un clone neuf ne le contient pas. Les anciens commits conservent aussi les versions précédentes des fichiers.
 
 ## Contact
 
@@ -51,7 +57,7 @@ Pour inclure le test de réception SMTP locale :
 PORTFOLIO_BASE_URL=http://portfolio.localhost PORTFOLIO_MAILHOG_URL=http://127.0.0.1:8025 make test-browser
 ```
 
-Le test SMTP est ignoré quand `PORTFOLIO_MAILHOG_URL` n’est pas fourni. Le contrôle de la connexion avec l’alias local est activé en fournissant explicitement `PORTFOLIO_TEST_LOCAL_ADMIN_PASSWORD` dans votre environnement. `PORTFOLIO_BASE_URL` sélectionne l’adresse du site pour les tests (par défaut http://127.0.0.1:8000, disponible via `make serve`). Les tests PHPUnit utilisent une base SQLite dédiée `var/test.db` et des transactions ; ils ne modifient pas la base MySQL. Le schéma a également été migré et validé sur MySQL 8.4. Les tests navigateur vérifient les filtres au clavier, les pages détaillées, le mobile, Échap, l’absence d’erreurs JavaScript, le fonctionnement sans JavaScript, la réduction des animations et Axe sur les pages principales. Ils ne remplacent pas un audit RGAA ni des essais manuels avec lecteurs d’écran.
+Le test SMTP est ignoré quand `PORTFOLIO_MAILHOG_URL` n’est pas fourni. Le contrôle de la connexion avec l’alias local est activé en fournissant explicitement `PORTFOLIO_TEST_LOCAL_ADMIN_PASSWORD` dans votre environnement. `PORTFOLIO_BASE_URL` sélectionne l’adresse du site pour les tests (par défaut http://127.0.0.1:8000, disponible via `make serve`). Les tests PHPUnit utilisent une base SQLite dédiée `var/external-project-tests.db` et des transactions avec des données synthétiques ; ils ne dépendent plus des exemples archivés et ne modifient pas la base MySQL. Le schéma a également été migré et validé sur MySQL 8.4. Les tests navigateur vérifient la création de cartes externes depuis le panneau, la destination des liens, les filtres au clavier, le mobile, Échap, l’absence d’erreurs JavaScript, le fonctionnement sans JavaScript, la réduction des animations et Axe sur les pages principales. Ils ne remplacent pas un audit RGAA ni des essais manuels avec lecteurs d’écran.
 
 En cas de navigateur déjà installé, utiliser `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/chemin/vers/chromium`. Le serveur doit déjà tourner pour les tests navigateur. Les captures sont écrites dans `/tmp/portfolio-desktop.png` et `/tmp/portfolio-mobile.png` ; les résultats d’échec sont ignorés par Git.
 
@@ -69,7 +75,7 @@ APP_ENV=prod APP_DEBUG=0 php bin/console cache:clear
 
 Configurer HTTPS, la racine `public/`, les permissions de `var/` et `public/uploads/`, les variables de production et `DEFAULT_URI` avec le domaine réel. Les URL canoniques et le sitemap suivent l’hôte des requêtes ; configurer les hôtes/proxies de confiance pour l’infrastructure choisie. Ne jamais utiliser MailHog/Mailpit ni le compte de développement ou le mot de passe `dev` de l’ancien Docker en production. Les assets compilés ne sont pas versionnés : les reconstruire au déploiement.
 
-Les mentions légales locales sont renseignées : éditeur Kévin Le Stang, hébergement sur l’ordinateur de développement et messages conservés en mémoire dans MailHog. Le CV, la photo de test et les coordonnées privées ne sont pas publiés ; les anciens liens génériques ne sont pas présentés comme des profils personnels. Avant une publication publique : renseigner l’hébergeur effectivement choisi et les modalités de la messagerie de production, valider les droits sur les médias, renseigner les liens professionnels et contenus personnels manquants, éventuellement ajouter le CV expurgé et la photo. Aucune conformité RGAA n’est revendiquée.
+Les mentions légales locales sont renseignées : éditeur Kévin Le Stang, hébergement sur l’ordinateur de développement et messages conservés en mémoire dans MailHog. Le CV, la photo de test et les coordonnées privées sont archivés hors du site public ; les anciens liens génériques ne sont pas présentés comme des profils personnels. Avant une publication publique : renseigner l’hébergeur effectivement choisi et les modalités de la messagerie de production, valider les droits sur les médias, renseigner les liens professionnels et contenus personnels manquants, éventuellement ajouter le CV expurgé et la photo. Aucune conformité RGAA n’est revendiquée.
 
 ## Git et audit
 

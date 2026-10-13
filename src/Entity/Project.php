@@ -74,7 +74,7 @@ class Project
     private ?string $githubUrl = null;
 
     #[ORM\Column(length: 500, nullable: true)]
-    #[Assert\Url(protocols: ['https'])]
+    #[Assert\Url(protocols: ['http', 'https'])]
     #[Assert\Length(max: 500)]
     private ?string $demoUrl = null;
 
@@ -393,5 +393,13 @@ class Project
     public function __toString(): string
     {
         return $this->title;
+    }
+
+    #[Assert\Callback]
+    public function validatePublication(\Symfony\Component\Validator\Context\ExecutionContextInterface $context): void
+    {
+        if ($this->isPublished && !$this->demoUrl) {
+            $context->buildViolation('Renseignez le lien externe du projet avant de le publier.')->atPath('demoUrl')->addViolation();
+        }
     }
 }

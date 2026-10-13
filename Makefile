@@ -15,15 +15,15 @@ stop: ## Stop containers
 # Dedicated portfolio services; legacy database targets above are preserved.
 PORTFOLIO_COMPOSE = docker compose --env-file .env.local -f compose.portfolio.yaml -p kevin-portfolio
 PORTFOLIO_WEB_COMPOSE = docker compose -f compose.traefik.yaml -p portefollioetcours
-TEST_ENV = APP_ENV=test DATABASE_URL='sqlite:///%kernel.project_dir%/var/test.db'
+TEST_ENV = APP_ENV=test DATABASE_URL='sqlite:///%kernel.project_dir%/var/external-project-tests.db'
 
-.PHONY: install setup portfolio-up portfolio-stop serve migrate import assets watch test test-browser check admin
+.PHONY: install setup portfolio-up portfolio-stop serve migrate assets watch test test-browser check admin
 install:
 	composer install --no-interaction
 	npm ci
 setup:
 	php scripts/setup-local.php
-	$(MAKE) portfolio-up migrate import assets
+	$(MAKE) portfolio-up migrate assets
 portfolio-up:
 	$(PORTFOLIO_COMPOSE) up -d --build --wait
 	COMPOSE_IGNORE_ORPHANS=true $(PORTFOLIO_WEB_COMPOSE) up -d --no-deps web
@@ -34,8 +34,6 @@ serve:
 	php -S 127.0.0.1:8000 -t public
 migrate:
 	php bin/console doctrine:migrations:migrate --no-interaction
-import:
-	php bin/console app:import-legacy
 assets:
 	npm run build
 watch:
@@ -44,7 +42,6 @@ admin:
 	php bin/console app:create-admin
 test:
 	$(TEST_ENV) php bin/console doctrine:migrations:migrate --no-interaction
-	$(TEST_ENV) php bin/console app:import-legacy
 	$(TEST_ENV) php bin/console cache:pool:clear cache.rate_limiter
 	php bin/phpunit
 test-browser:

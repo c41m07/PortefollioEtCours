@@ -1,18 +1,68 @@
 import { test, expect } from '@playwright/test';
-test('desktop projects, keyboard filter, case study and no JavaScript errors', async ({ page }) => {
+test('admin-managed external projects and keyboard filters', async ({ page }) => {
+    test.skip(!process.env.PORTFOLIO_TEST_LOCAL_ADMIN_PASSWORD, 'Supply the local administrator password to create temporary browser fixtures.');
     const errors = []; page.on('pageerror', error => errors.push(error.message));
-    await page.goto('/');
-    await expect(page.locator('h1')).toContainText('Moi, c’est Kévin');
-    await page.getByRole('button', { name: 'JavaScript', exact: true }).focus();
-    await page.keyboard.press('Enter');
-    await expect(page.locator('.project-card:visible')).toHaveCount(1);
-    await expect(page.locator('[data-project-filter-target="status"]')).toContainText('1 projet affiché');
-    await page.getByRole('button', { name: 'Tous les projets' }).click();
-    await expect(page.locator('.project-card:visible')).toHaveCount(3);
-    await page.getByRole('link', { name: 'Todo list', exact: true }).click();
-    await expect(page.locator('h1')).toHaveText('Todo list');
-    await expect(page.locator('#architecture')).toContainText('localStorage');
-    expect(errors).toEqual([]);
+    await page.goto('/connexion');
+    await page.getByLabel('Identifiant ou adresse e-mail').fill('admin');
+    await page.getByLabel('Mot de passe', { exact: true }).fill(process.env.PORTFOLIO_TEST_LOCAL_ADMIN_PASSWORD);
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    const created = []; const categories = []; const stamp = Date.now();
+    try {
+        for (const [index, label] of ['Browser JavaScript', 'Browser Front-end'].entries()) {
+            const name = `${label} ${stamp}`;
+            await page.goto('/admin/category/new');
+            await page.locator('[name="Category[name]"]').fill(name);
+            await page.locator('[name="Category[slug]"]').fill(`browser-category-${stamp}-${index}`);
+            await page.getByRole('button', { name: /^(Create|Créer)$/ }).click();
+            await expect(page).toHaveURL(/\/admin\/category$/);
+            categories.push({ id: await page.locator('tr[data-id]').filter({ hasText: name }).getAttribute('data-id'), name });
+        }
+        for (const [index, category] of categories.entries()) {
+            const title = `Browser fixture ${stamp}-${index}`;
+            const slug = `browser-fixture-${stamp}-${index}`;
+            const url = `https://example.test/${slug}`;
+            await page.goto('/admin/project/new');
+            await page.locator('[name="Project[title]"]').fill(title);
+            await page.locator('[name="Project[slug]"]').fill(slug);
+            await page.locator('[name="Project[summary]"]').fill('Temporary browser fixture; removed after this test.');
+            await page.locator('[name="Project[category]"]').selectOption({ label: category.name }, { force: true });
+            await page.locator('[name="Project[demoUrl]"]').fill(url);
+            await page.locator('[name="Project[isPublished]"]').check({ force: true });
+            await page.getByRole('button', { name: /^(Create|Créer)$/ }).click();
+            await expect(page).toHaveURL(/\/admin\/project$/);
+            const row = page.locator('tr[data-id]').filter({ hasText: title });
+            created.push({ id: await row.getAttribute('data-id'), title, url });
+        }
+        await page.goto('/');
+        await expect(page.locator('h1')).toContainText('Moi, c’est Kévin');
+        for (const fixture of created) await expect(page.getByRole('link', { name: fixture.title, exact: true })).toHaveAttribute('href', fixture.url);
+        await page.getByRole('button', { name: categories[0].name, exact: true }).focus(); await page.keyboard.press('Enter');
+        await expect(page.getByRole('link', { name: created[0].title, exact: true })).toBeVisible();
+        await expect(page.getByRole('link', { name: created[1].title, exact: true })).not.toBeVisible();
+        await page.getByRole('button', { name: 'Tous les projets' }).click();
+        await expect(page.getByRole('link', { name: created[1].title, exact: true })).toBeVisible();
+        await page.route(created[0].url, route => route.fulfill({ contentType: 'text/html', body: '<h1>External project destination</h1>' }));
+        await page.getByRole('link', { name: created[0].title, exact: true }).click();
+        await expect(page).toHaveURL(created[0].url);
+        expect(errors).toEqual([]);
+    } catch (error) {
+        console.log('External project test failed:', error.message);
+        console.log('Form errors:', await page.locator('.invalid-feedback, .form-error-message').allTextContents());
+        throw error;
+    } finally {
+        await page.goto('/admin/project');
+        for (const fixture of created) {
+            const token = await page.locator('#action-confirmation-form input[name="token"]').inputValue();
+            const status = await page.evaluate(async ({ id, token }) => (await fetch(`/admin/project/${id}/delete`, { method: 'POST', body: new URLSearchParams({ token }) })).status, { id: fixture.id, token });
+            expect(status).toBe(200);
+        }
+        await page.goto('/admin/category');
+        for (const category of categories) {
+            const token = await page.locator('#action-confirmation-form input[name="token"]').inputValue();
+            const status = await page.evaluate(async ({ id, token }) => (await fetch(`/admin/category/${id}/delete`, { method: 'POST', body: new URLSearchParams({ token }) })).status, { id: category.id, token });
+            expect(status).toBe(200);
+        }
+    }
 });
 test('mobile menu, Escape, responsive layout and contact labels', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -35,7 +85,7 @@ test('reduced motion and progressive enhancement without JavaScript', async ({ b
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
     const plain = await context.newPage(); await plain.goto(page.url());
     await expect(plain.getByRole('link', { name: 'À propos', exact: true })).toBeVisible();
-    await expect(plain.locator('.project-card')).toHaveCount(3);
+    await expect(plain.locator('.project-card')).toHaveCount(await page.locator('.project-card').count());
     await context.close();
 });
 test('desktop visual capture and protected administration', async ({ page }) => {
@@ -64,7 +114,7 @@ test('successful SMTP contact is delivered to the local inbox', async ({ page, r
 });
 test('main public pages pass automated WCAG checks', async ({ page }) => {
     const { default: AxeBuilder } = await import('@axe-core/playwright');
-    for (const path of ['/', '/projets/todo-list', '/connexion']) {
+    for (const path of ['/', '/mentions-legales', '/connexion']) {
         await page.goto(path); await page.emulateMedia({ reducedMotion: 'reduce' });
         const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         expect(report.violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) }))).toEqual([]);
