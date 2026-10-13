@@ -11,6 +11,7 @@ security:
         main:
             lazy: true
             provider: administrators
+            user_checker: App\Security\LocalAdminChecker
             form_login:
                 login_path: app_login
                 check_path: app_login

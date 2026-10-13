@@ -9,13 +9,12 @@ Prérequis : PHP 8.4 avec PDO MySQL/SQLite, intl, mbstring, XML et extensions v�
 ```bash
 make install
 make setup
-make admin
-make serve
+make admin                    # facultatif : nouveau compte personnel
 ```
 
-Ouvrir http://127.0.0.1:8000 ; administration `/admin` ; boîte de développement Mailpit http://127.0.0.1:8026.
+Ouvrir **http://portfolio.localhost** ; administration **http://portfolio.localhost/admin** ; boîte de test partagée **http://mailhog.localhost** (également http://127.0.0.1:8025). Traefik et le MailHog de Vite & Gourmand doivent être démarrés. Aucun domaine public ni service SMTP externe à configurer pour travailler en local.
 
-`make setup` crée `.env.local` uniquement s’il n’existe pas, avec des secrets aléatoires. Un fichier existant est préservé : vérifier alors sa configuration. Le projet utilise une nouvelle base `portfolio`, un nouveau volume `kevin-portfolio_portfolio_mysql` et les ports 3310 (MySQL), 1026 (SMTP), 8026 (Mailpit). Les anciens conteneurs et le volume `mariadb/` restent indépendants. Aucun compte administrateur par défaut : `make admin` demande l’e-mail et un mot de passe masqué d’au moins 14 caractères.
+`make setup` crée `.env.local` uniquement s’il n’existe pas, avec des secrets aléatoires. Un fichier existant est préservé : vérifier alors sa configuration. Le projet utilise une nouvelle base `portfolio`, un nouveau volume `kevin-portfolio_portfolio_mysql` et le port 3310 (MySQL). PHP 8.4-FPM est construit via `docker/php/Dockerfile` ; Nginx expose seulement `public/` grâce à `compose.traefik.yaml`. Le SMTP utilise le conteneur MailHog existant de Vite & Gourmand sur le réseau `vite-gourmand_backend`, sans modification de cet autre projet. Les anciens conteneurs et le volume `mariadb/` restent indépendants. Le compte de développement demandé a été créé dans la base locale, avec l’alias de connexion `admin` et un mot de passe haché. Cet alias est réservé à `dev` et ce compte est refusé en production ; les sessions sont séparées par environnement. Le mot de passe n’est pas versionné. Pour un autre compte, `make admin` demande l’e-mail et un mot de passe masqué d’au moins 14 caractères.
 
 Seule la racine **public/** doit être exposée par le serveur web. Le serveur PHP intégré sert au développement. Ne plus lancer le serveur à la racine du dépôt : les cours, configurations et anciens CV doivent rester privés.
 
@@ -33,7 +32,7 @@ Seule la racine **public/** doit être exposée par le serveur web. Le serveur P
 
 Formulaire Symfony avec validation serveur, CSRF, consentement, champ antispam et limite de 3 soumissions par 15 minutes/IP. Succès seulement si Symfony Mailer a accepté l’envoi. Le nom, l’e-mail et le message ne sont pas stockés en base et ne sont pas journalisés par l’application. Les paramètres SMTP restent dans `.env.local` ou l’environnement.
 
-En développement, les adresses `example.test` arrivent uniquement dans Mailpit. Avant mise en ligne, définir `MAILER_DSN`, `CONTACT_FROM` et `CONTACT_TO` avec les paramètres réels. Si l’envoi est non configuré ou échoue, le site affiche un échec explicite. L’acceptation SMTP ne garantit pas la remise finale en boîte de réception.
+En développement, les adresses `example.test` arrivent uniquement dans le MailHog local partagé avec Vite & Gourmand. Le SMTP correspond au serveur qui reçoit les e-mails envoyés par le formulaire. Ici, il capture les messages de test pour les afficher dans la boîte locale ; rien ne part vers une personne. Depuis PHP natif : `MAILER_DSN=smtp://127.0.0.1:1025` ; depuis Docker : `smtp://mailhog:1025`. Le réseau MailHog est externe au portfolio : `make portfolio-stop` ne l’arrête pas. L’ancien service Mailpit reste facultatif sous le profil Docker `mailpit`, sans servir au contact courant. Avant mise en ligne, définir `MAILER_DSN`, `CONTACT_FROM` et `CONTACT_TO` avec les paramètres réels. Si l’envoi est non configuré ou échoue, le site affiche un échec explicite. L’acceptation SMTP ne garantit pas la remise finale en boîte de réception.
 
 ## Vérifier
 
@@ -42,17 +41,17 @@ make check
 make assets
 make test
 npx playwright install chromium
-make serve                    # autre terminal
+make portfolio-up             # Docker + Traefik
 make test-browser
 ```
 
 Pour inclure le test de réception SMTP locale :
 
 ```bash
-PORTFOLIO_MAILPIT_URL=http://127.0.0.1:8026 make test-browser
+PORTFOLIO_BASE_URL=http://portfolio.localhost PORTFOLIO_MAILHOG_URL=http://127.0.0.1:8025 make test-browser
 ```
 
-Le test SMTP est ignoré quand cette variable n’est pas fournie. Les tests PHPUnit utilisent une base SQLite dédiée `var/test.db` et des transactions ; ils ne modifient pas la base MySQL. Le schéma a également été migré et validé sur MySQL 8.4. Les tests navigateur vérifient les filtres au clavier, les pages détaillées, le mobile, Échap, l’absence d’erreurs JavaScript, le fonctionnement sans JavaScript, la réduction des animations et Axe sur les pages principales. Ils ne remplacent pas un audit RGAA ni des essais manuels avec lecteurs d’écran.
+Le test SMTP est ignoré quand `PORTFOLIO_MAILHOG_URL` n’est pas fourni. Le contrôle de la connexion avec l’alias local est activé en fournissant explicitement `PORTFOLIO_TEST_LOCAL_ADMIN_PASSWORD` dans votre environnement. `PORTFOLIO_BASE_URL` sélectionne l’adresse du site pour les tests (par défaut http://127.0.0.1:8000, disponible via `make serve`). Les tests PHPUnit utilisent une base SQLite dédiée `var/test.db` et des transactions ; ils ne modifient pas la base MySQL. Le schéma a également été migré et validé sur MySQL 8.4. Les tests navigateur vérifient les filtres au clavier, les pages détaillées, le mobile, Échap, l’absence d’erreurs JavaScript, le fonctionnement sans JavaScript, la réduction des animations et Axe sur les pages principales. Ils ne remplacent pas un audit RGAA ni des essais manuels avec lecteurs d’écran.
 
 En cas de navigateur déjà installé, utiliser `PLAYWRIGHT_CHROMIUM_EXECUTABLE=/chemin/vers/chromium`. Le serveur doit déjà tourner pour les tests navigateur. Les captures sont écrites dans `/tmp/portfolio-desktop.png` et `/tmp/portfolio-mobile.png` ; les résultats d’échec sont ignorés par Git.
 
@@ -68,9 +67,9 @@ APP_ENV=prod APP_DEBUG=0 php bin/console doctrine:migrations:migrate --no-intera
 APP_ENV=prod APP_DEBUG=0 php bin/console cache:clear
 ```
 
-Configurer HTTPS, la racine `public/`, les permissions de `var/` et `public/uploads/`, les variables de production et `DEFAULT_URI` avec le domaine réel. Les URL canoniques et le sitemap suivent l’hôte des requêtes ; configurer les hôtes/proxies de confiance pour l’infrastructure choisie. Ne jamais utiliser Mailpit ou le mot de passe `dev` de l’ancien Docker en production. Les assets compilés ne sont pas versionnés : les reconstruire au déploiement.
+Configurer HTTPS, la racine `public/`, les permissions de `var/` et `public/uploads/`, les variables de production et `DEFAULT_URI` avec le domaine réel. Les URL canoniques et le sitemap suivent l’hôte des requêtes ; configurer les hôtes/proxies de confiance pour l’infrastructure choisie. Ne jamais utiliser MailHog/Mailpit ni le compte de développement ou le mot de passe `dev` de l’ancien Docker en production. Les assets compilés ne sont pas versionnés : les reconstruire au déploiement.
 
-Avant publication : compléter les mentions légales (identité légale, hébergeur, conservation des e-mails), valider les droits sur les médias, renseigner les liens professionnels et contenus personnels manquants, éventuellement ajouter le CV expurgé et la photo. Aucune conformité RGAA n’est revendiquée.
+Les mentions légales locales sont renseignées : éditeur Kévin Le Stang, hébergement sur l’ordinateur de développement et messages conservés en mémoire dans MailHog. Le CV, la photo de test et les coordonnées privées ne sont pas publiés ; les anciens liens génériques ne sont pas présentés comme des profils personnels. Avant une publication publique : renseigner l’hébergeur effectivement choisi et les modalités de la messagerie de production, valider les droits sur les médias, renseigner les liens professionnels et contenus personnels manquants, éventuellement ajouter le CV expurgé et la photo. Aucune conformité RGAA n’est revendiquée.
 
 ## Git et audit
 

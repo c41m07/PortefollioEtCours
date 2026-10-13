@@ -33,7 +33,7 @@ test('reduced motion and progressive enhancement without JavaScript', async ({ b
     await expect(page.locator('[data-typewriter-target="text"]')).toHaveText('PHP & Symfony');
     expect(await page.locator('.reveal-pending').count()).toBe(0);
     const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
-    const plain = await context.newPage(); await plain.goto('http://127.0.0.1:8000/');
+    const plain = await context.newPage(); await plain.goto(page.url());
     await expect(plain.getByRole('link', { name: 'À propos', exact: true })).toBeVisible();
     await expect(plain.locator('.project-card')).toHaveCount(3);
     await context.close();
@@ -45,7 +45,7 @@ test('desktop visual capture and protected administration', async ({ page }) => 
     await page.goto('/admin/project/new'); await expect(page).toHaveURL(/\/connexion$/);
 });
 test('successful SMTP contact is delivered to the local inbox', async ({ page, request }) => {
-    test.skip(!process.env.PORTFOLIO_MAILPIT_URL, 'Set PORTFOLIO_MAILPIT_URL to test local SMTP delivery.');
+    test.skip(!process.env.PORTFOLIO_MAILHOG_URL, 'Set PORTFOLIO_MAILHOG_URL to test local SMTP delivery.');
     const marker = `Portfolio browser delivery ${Date.now()}`;
     await page.goto('/');
     await page.getByLabel('Votre nom', { exact: true }).fill('Browser delivery test');
@@ -54,9 +54,13 @@ test('successful SMTP contact is delivered to the local inbox', async ({ page, r
     await page.getByLabel('J’accepte que ces informations').check();
     await page.getByRole('button', { name: 'Envoyer mon message' }).click();
     await expect(page.locator('.alert-success')).toContainText('Votre message a été envoyé');
-    const list = await (await request.get(`${process.env.PORTFOLIO_MAILPIT_URL}/api/v1/messages`)).json();
-    const message = await (await request.get(`${process.env.PORTFOLIO_MAILPIT_URL}/api/v1/message/${list.messages[0].ID}`)).json();
-    expect(message.Text).toContain(marker);
+    await expect.poll(async () => {
+        const list = await (await request.get(`${process.env.PORTFOLIO_MAILHOG_URL}/api/v2/messages`)).json();
+        return list.items.some(message => {
+            const body = message.Content.Body.replace(/=\r?\n/g, '').replace(/=([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+            return body.includes(marker);
+        });
+    }).toBe(true);
 });
 test('main public pages pass automated WCAG checks', async ({ page }) => {
     const { default: AxeBuilder } = await import('@axe-core/playwright');
@@ -65,4 +69,16 @@ test('main public pages pass automated WCAG checks', async ({ page }) => {
         const report = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
         expect(report.violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) }))).toEqual([]);
     }
+});
+
+test('local administrator alias can log in and log out', async ({ page }) => {
+    test.skip(!process.env.PORTFOLIO_TEST_LOCAL_ADMIN_PASSWORD, 'Supply the local test account password explicitly.');
+    await page.goto('/connexion');
+    await page.getByLabel('Identifiant ou adresse e-mail').fill('admin');
+    await page.getByLabel('Mot de passe', { exact: true }).fill(process.env.PORTFOLIO_TEST_LOCAL_ADMIN_PASSWORD);
+    await page.getByRole('button', { name: 'Se connecter' }).click();
+    await expect(page).toHaveURL(/\/admin/);
+    await page.getByRole('button', { name: /admin@portfolio\.localhost/ }).first().click();
+    await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
+    await page.goto('/admin'); await expect(page).toHaveURL(/\/connexion$/);
 });

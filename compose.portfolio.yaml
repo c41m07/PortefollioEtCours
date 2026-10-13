@@ -13,7 +13,29 @@ services:
       interval: 5s
       retries: 20
   portfolio_mailer:
+    profiles: ["mailpit"]
     image: axllent/mailpit:v1.27
     ports: ["127.0.0.1:1026:1025", "127.0.0.1:8026:8025"]
+  portfolio_php:
+    build:
+      context: docker/php
+    user: "${PORTFOLIO_UID:-1000}:${PORTFOLIO_GID:-1000}"
+    volumes: ["./:/app"]
+    environment:
+      APP_ENV: dev
+      APP_DEBUG: 1
+      APP_SECRET: ${APP_SECRET:?Set APP_SECRET}
+      DATABASE_URL: "mysql://portfolio:${PORTFOLIO_DB_PASSWORD}@portfolio_database:3306/portfolio?serverVersion=8.4.0&charset=utf8mb4"
+      MAILER_DSN: smtp://mailhog:1025
+      CONTACT_FROM: ${CONTACT_FROM:-portfolio@example.test}
+      CONTACT_TO: ${CONTACT_TO:-kevin@example.test}
+      DEFAULT_URI: http://portfolio.localhost
+    networks: [default, local_mail]
+    depends_on:
+      portfolio_database: { condition: service_healthy }
+networks:
+  local_mail:
+    external: true
+    name: vite-gourmand_backend
 volumes:
   portfolio_mysql:

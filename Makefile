@@ -14,6 +14,7 @@ stop: ## Stop containers
 
 # Dedicated portfolio services; legacy database targets above are preserved.
 PORTFOLIO_COMPOSE = docker compose --env-file .env.local -f compose.portfolio.yaml -p kevin-portfolio
+PORTFOLIO_WEB_COMPOSE = docker compose -f compose.traefik.yaml -p portefollioetcours
 TEST_ENV = APP_ENV=test DATABASE_URL='sqlite:///%kernel.project_dir%/var/test.db'
 
 .PHONY: install setup portfolio-up portfolio-stop serve migrate import assets watch test test-browser check admin
@@ -24,8 +25,10 @@ setup:
 	php scripts/setup-local.php
 	$(MAKE) portfolio-up migrate import assets
 portfolio-up:
-	$(PORTFOLIO_COMPOSE) up -d --wait
+	$(PORTFOLIO_COMPOSE) up -d --build --wait
+	COMPOSE_IGNORE_ORPHANS=true $(PORTFOLIO_WEB_COMPOSE) up -d --no-deps web
 portfolio-stop:
+	$(PORTFOLIO_WEB_COMPOSE) stop web
 	$(PORTFOLIO_COMPOSE) stop
 serve:
 	php -S 127.0.0.1:8000 -t public

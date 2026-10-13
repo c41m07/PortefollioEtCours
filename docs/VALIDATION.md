@@ -27,3 +27,15 @@ Téléchargements initialement bloqués par DNS du sandbox : installation autori
 Créer le compte avec `make admin`. Renseigner le SMTP et le domaine de production, les mentions légales et les durées de conservation réelles ; valider les médias, liens et éventuels CV/photo avant publication. Mailpit utilise des adresses de test locales ; aucun message réel envoyé à une personne. Les dates de parcours manquantes ne sont pas inventées. Les fiches identifient les retours d’expérience restant à compléter. Les prototypes historiques ne sont pas remis en ligne sans revue.
 
 Sauvegarder la base et `public/uploads/`. Les tests navigateur utilisent Chromium seulement ; compléter les essais sur autres navigateurs et lecteurs d’écran avant publication. La livraison n’inclut aucun déploiement, merge ou push distant.
+
+## Complément — administration et Docker local
+
+À la demande de l’éditeur, compte de test créé en base MySQL avec un mot de passe haché et l’alias `admin`, utilisable seulement en environnement `dev`. `LocalAdminChecker` refuse ce compte en production. Les sessions `portfolio_dev`, `portfolio_test` et `portfolio_prod` sont distinctes. Aucun mot de passe de compte n’est versionné.
+
+Portfolio raccordé au domaine Traefik existant `portfolio.localhost` : PHP 8.4-FPM dédié, Nginx limité à `public/`, nouvelle configuration reproductible `compose.traefik.yaml`. La configuration locale ignorée `docker-compose.local.yaml` a été sauvegardée avant adaptation ; le service MariaDB historique n’a pas été recréé.
+
+SMTP changé vers le **MailHog de Vite & Gourmand**, identifié dans `/home/caim/Projets/studi/ECF/vite-gourmand/docker-compose.yaml`. Utilisation de son réseau existant, sans modification du projet Vite & Gourmand et sans purge de sa boîte. Le mode de stockage `memory` a été confirmé par l’aide du binaire et l’absence de surcharge de stockage.
+
+Mentions légales adaptées à la version locale : identité de l’éditeur retrouvée dans la documentation historique, hébergement sur la machine de développement, traitement des données, boîte de test partagée et stockage en mémoire. Les anciens liens sociaux renvoient aux pages générales des plateformes : ils ne sont pas repris comme liens personnels. CV, adresse privée et photo de test restent non publiés. Les droits de diffusion du panorama ne sont pas attestés pour une publication publique. Références pour la rédaction des informations du formulaire : [CNIL, information des personnes](https://www.cnil.fr/fr/conformite-rgpd-information-des-personnes-et-transparence).
+
+Vérifications complémentaires : **14 tests PHPUnit, 63 assertions** ; **7 tests Chromium sur Docker/Traefik**, incluant la connexion/déconnexion du compte local et la réception du contact dans MailHog. Le test décode le quoted-printable de l’e-mail pour vérifier le message réel. Aucune nouvelle migration ni dépendance Composer/npm.
