@@ -61,7 +61,7 @@ class Project
     private string $skills = '';
 
     #[ORM\Column(length: 255, nullable: true)]
-    #[Assert\Regex('/^\/(?:images|uploads)\/[a-zA-Z0-9._\/-]+$/')]
+    #[Assert\Regex('/^\/?(?:images|uploads)\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g)$/i')]
     #[Assert\Length(max: 255)]
     private ?string $featuredImage = null;
 

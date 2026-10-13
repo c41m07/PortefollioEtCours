@@ -23,7 +23,7 @@ class ProjectImage
 
     #[ORM\Column(length: 255)]
     #[Assert\NotBlank]
-    #[Assert\Regex('/^\/(?:images|uploads)\/[a-zA-Z0-9._\/-]+$/')]
+    #[Assert\Regex('/^\/?(?:images|uploads)\/[a-zA-Z0-9_-]+\.(?:webp|png|jpe?g)$/i')]
     #[Assert\Length(max: 255)]
     private string $imagePath = '';
 
