@@ -1,11 +1,66 @@
-<article class="project-card" data-project-filter-target="item" data-category="{{ project.category.slug }}" data-controller="reveal">
-    <a class="project-visual visual-{{ project.slug }}" href="{{ project.demoUrl }}" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
-        {% if project.featuredImage %}<img src="{{ asset(project.featuredImage) }}" alt="" loading="lazy" width="1400" height="900">{% else %}<span class="project-placeholder"><span class="code-label">PROJET EXTERNE</span><span>&lt;{{ project.slug }} /&gt;</span><small>{{ project.category.name }}</small></span>{% endif %}
-        <span class="visual-link" aria-hidden="true">↗</span>
-    </a>
-    <div class="project-content"><div class="project-meta"><span>{{ project.category.name }}</span>{% if project.featured %}<span class="accent">À découvrir</span>{% endif %}</div>
-    <h3><a href="{{ project.demoUrl }}" rel="noopener noreferrer">{{ project.title }} <span aria-hidden="true">↗</span></a></h3>
-    <p>{{ project.summary }}</p><ul class="tech-tags" aria-label="Technologies">{% for technology in project.technologies %}<li>{{ technology.name }}</li>{% endfor %}</ul>
-    {% if project.githubUrl or project.description %}<div class="project-links">{% if project.githubUrl %}<a href="{{ project.githubUrl }}" rel="noopener noreferrer">Code GitHub ↗</a>{% endif %}<a href="{{ path('app_project', {slug: project.slug}) }}">Étude de cas</a></div>{% endif %}
+<article
+    class="project-card"
+    data-project-filter-target="item"
+    data-category="{{ project.category.slug }}"
+    data-controller="reveal"
+>
+    <div class="project-preview">
+        <a
+            class="project-visual visual-{{ project.slug }}"
+            href="{{ project.demoUrl }}"
+            rel="noopener noreferrer"
+            tabindex="-1"
+            aria-hidden="true"
+        >
+            {% if project.featuredImage %}
+                <img
+                    src="{{ asset(project.featuredImage) }}"
+                    alt=""
+                    loading="lazy"
+                    width="1400"
+                    height="900"
+                />
+            {% else %}
+                <span class="project-placeholder">
+                    <span class="code-label">PROJET EXTERNE</span><span>
+                        &lt;{{ project.slug }} /&gt;
+                    </span><small>{{ project.category.name }}</small>
+                </span>
+            {% endif %}
+            <span class="visual-link" aria-hidden="true">↗</span>
+        </a>
+        <a
+            class="visual-link project-detail-link"
+            href="{{ path('app_project', { slug: project.slug }) }}"
+            aria-label="Voir les détails du projet {{ project.title }}"
+            title="Voir les détails"
+        >
+            <span aria-hidden="true">+</span>
+        </a>
+    </div>
+    <div class="project-content">
+        <div class="project-meta">
+            <span>{{ project.category.name }}</span>{% if project.featured %}
+                <span class="accent">À découvrir</span>
+            {% endif %}
+        </div>
+        <h3>
+            <a href="{{ project.demoUrl }}" rel="noopener noreferrer">
+                {{ project.title }} <span aria-hidden="true">↗</span>
+            </a>
+        </h3>
+        <p>
+            {{ project.summary }}
+        </p>
+        <ul class="tech-tags" aria-label="Technologies">
+            {% for technology in project.technologies %}
+                <li>{{ technology.name }}</li>
+            {% endfor %}
+        </ul>
+        {% if project.githubUrl %}
+            <div class="project-links">
+                <a href="{{ project.githubUrl }}" rel="noopener noreferrer">Code GitHub ↗</a>
+            </div>
+        {% endif %}
     </div>
 </article>

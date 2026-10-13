@@ -1,9 +1,211 @@
 {% extends 'base.html.twig' %}
-{% block title %}{{ project.title }} · Étude de cas · Kévin{% endblock %}
-{% block description %}{{ project.summary }}{% endblock %}
+{% block title %}
+    {{ project.title }} · Étude de cas · Kévin
+{% endblock %}
+{% block description %}
+    {{ project.summary }}
+{% endblock %}
+{% set sections = {
+    description: 'Présentation',
+    context: 'Contexte',
+    objectives: 'Objectifs',
+    features: 'Fonctionnalités',
+    architecture: 'Architecture technique',
+    challenges: 'Difficultés rencontrées',
+    solutions: 'Solutions apportées',
+    skills: 'Compétences développées'
+} %}
 {% block body %}
-<section class="project-hero container"><a class="back-link" href="{{ path('app_home') }}#projects">← Toutes les réalisations</a><p class="eyebrow">ÉTUDE DE CAS / {{ project.category.name }}</p><h1>{{ project.title }}</h1><p class="lead">{{ project.summary }}</p><ul class="tech-tags">{% for technology in project.technologies %}<li>{{ technology.name }}</li>{% endfor %}</ul><div class="hero-actions">{% if project.githubUrl %}<a class="btn btn-primary" href="{{ project.githubUrl }}" rel="noopener noreferrer">Voir le code ↗</a>{% endif %}{% if project.demoUrl %}<a class="btn btn-outline-light" href="{{ project.demoUrl }}" rel="noopener noreferrer">Voir la démonstration ↗</a>{% endif %}</div>{% if project.featuredImage %}<img class="project-cover" src="{{ asset(project.featuredImage) }}" alt="Aperçu du projet {{ project.title }}" width="1400" height="900">{% endif %}</section>
-<div class="container case-layout"><aside class="case-sidebar"><p class="eyebrow">DANS CETTE ÉTUDE</p><nav aria-label="Sommaire du projet">{% for field, label in {description: 'Présentation', context: 'Contexte', objectives: 'Objectifs', features: 'Fonctionnalités', architecture: 'Architecture', challenges: 'Difficultés', solutions: 'Solutions', skills: 'Compétences'} %}{% if attribute(project, field) %}<a href="#{{ field }}">{{ label }}</a>{% endif %}{% endfor %}</nav></aside><div class="case-content">{% for field, label in {description: 'Le projet', context: 'Le contexte', objectives: 'Les objectifs', features: 'Les fonctionnalités', architecture: 'L’architecture technique', challenges: 'Les difficultés rencontrées', solutions: 'Les solutions apportées', skills: 'Les compétences développées'} %}{% if attribute(project, field) %}<section id="{{ field }}" data-controller="reveal"><h2>{{ label }}</h2><div class="long-content">{{ attribute(project, field)|nl2br }}</div></section>{% endif %}{% endfor %}
-{% if project.images|length %}<section><h2>Le projet en images</h2><div class="gallery">{% for image in project.images %}<figure><img src="{{ asset(image.imagePath) }}" alt="{{ image.altText }}" loading="lazy" width="1400" height="900"><figcaption>{{ image.altText }}</figcaption></figure>{% endfor %}</div></section>{% endif %}</div></div>
-<section class="section container"><p class="eyebrow">CONTINUER L’EXPLORATION</p><h2>D’autres idées, d’autres projets.</h2><div class="projects-grid">{% for other in projects %}{% if other.id != project.id %}{% include 'components/project_card.html.twig' with {project: other} %}{% endif %}{% endfor %}</div></section>
+    <section class="project-hero">
+        <div class="container">
+            <a class="back-link" href="{{ path('app_home') }}#projects">
+                <span aria-hidden="true">←</span> Toutes les réalisations
+            </a>
+            <div
+                class="project-intro-grid{{
+                not project.featuredImage
+                    ? ' project-intro-grid--text'
+                }}"
+            >
+                <div class="project-intro">
+                    <p class="eyebrow">
+                        DANS LES COULISSES DU PROJET
+                    </p>
+                    <span class="project-category">{{ project.category.name }}</span>
+                    <h1>{{ project.title }}</h1>
+                    <p class="lead">
+                        {{ project.summary }}
+                    </p>
+                    <div class="hero-actions">
+                        {% if project.demoUrl %}
+                            <a
+                                class="btn btn-primary"
+                                href="{{ project.demoUrl }}"
+                                rel="noopener noreferrer"
+                            >
+                                Découvrir le projet <span aria-hidden="true">↗</span>
+                            </a>
+                        {% endif %}
+                        {% if project.githubUrl %}
+                            <a
+                                class="btn btn-outline-light"
+                                href="{{ project.githubUrl }}"
+                                rel="noopener noreferrer"
+                            >
+                                Voir le code <span aria-hidden="true">↗</span>
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if project.featuredImage %}
+                    <figure class="project-preview-window">
+                        <div class="project-preview-toolbar" aria-hidden="true">
+                            <span class="project-window-dots"><i></i><i></i><i></i></span><span>
+                                {{ project.title }}
+                            </span><span>↗</span>
+                        </div>
+                        <img
+                            class="project-cover"
+                            src="{{ asset(project.featuredImage) }}"
+                            alt="Aperçu du projet {{ project.title }}"
+                            width="1400"
+                            height="900"
+                        />
+                        <figcaption>
+                            <span class="project-preview-dot" aria-hidden="true"></span> Aperçu de l’application
+                            <span>{{ project.category.name }}</span>
+                        </figcaption>
+                    </figure>
+                {% endif %}
+            </div>
+            {% if project.technologies|length %}
+                <div class="project-stack">
+                    <p class="eyebrow">
+                        LA BOÎTE À OUTILS DU PROJET
+                    </p>
+                    <ul class="project-stack-list" aria-label="Technologies du projet">
+                        {% for technology in project.technologies %}
+                            <li>
+                                {% if profile.technology_icons[technology.name] is defined %}
+                                    <img
+                                        src="{{ asset(profile.technology_icons[technology.name]) }}"
+                                        alt=""
+                                        aria-hidden="true"
+                                        width="22"
+                                        height="22"
+                                    />
+                                {% endif %}{{ technology.name }}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+    <div class="container case-layout">
+        <aside class="case-sidebar">
+            <p class="eyebrow">
+                L’ÉTUDE DE CAS
+            </p>
+            <nav aria-label="Sommaire du projet">
+                {% set number = 0 %}
+                {% for field, label in sections %}
+                    {% if attribute(project, field) %}
+                        {% set number = number + 1 %}<a href="#{{ field }}">
+                            <span aria-hidden="true">{{ '%02d'|format(number) }}</span>{{ label }}
+                        </a>
+                    {% endif %}
+                {% endfor %}
+                {% if project.images|length %}
+                    <a href="#project-gallery"><span aria-hidden="true">↗</span>En images</a>
+                {% endif %}
+            </nav>
+            <a class="case-back-link" href="{{ path('app_home') }}#projects">
+                ← Retour aux projets
+            </a>
+        </aside>
+        <div class="case-content">
+            {% set number = 0 %}
+            {% for field, label in sections %}
+                {% if attribute(project, field) %}
+                    {% set number = number + 1 %}
+                    <section class="case-section case-section--{{ field }}" id="{{ field }}">
+                        <div class="case-section-heading">
+                            <span class="case-number" aria-hidden="true">
+                                {{ '%02d'|format(number) }}
+                            </span><h2>{{ label }}</h2>
+                        </div>
+                        {% if field == 'features' %}
+                            <ul class="case-feature-list">
+                                {% for feature in project.features|split('\n') %}
+                                    {% if feature|trim %}
+                                        <li><span aria-hidden="true">✓</span>{{ feature|trim }}</li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <div class="long-content">
+                                {{ attribute(project, field)|nl2br }}
+                            </div>
+                        {% endif %}
+                    </section>
+                {% endif %}
+            {% endfor %}
+            {% if project.images|length %}
+                <section class="case-section" id="project-gallery">
+                    <div class="case-section-heading">
+                        <span class="case-number" aria-hidden="true">↗</span><h2>
+                            Le projet en images
+                        </h2>
+                    </div>
+                    <div class="gallery">
+                        {% for image in project.images %}
+                            <figure>
+                                <a
+                                    href="{{ asset(image.imagePath) }}"
+                                    aria-label="Afficher l’image : {{ image.altText }}"
+                                >
+                                    <img
+                                        src="{{ asset(image.imagePath) }}"
+                                        alt="{{ image.altText }}"
+                                        loading="lazy"
+                                        width="1400"
+                                        height="900"
+                                    />
+                                </a><figcaption>
+                                    {{ image.altText }}
+                                </figcaption>
+                            </figure>
+                        {% endfor %}
+                    </div>
+                </section>
+            {% endif %}
+        </div>
+    </div>
+    {% set related = projects|filter(other => other.id != project.id) %}
+    {% if related|length %}
+        <section class="section project-related">
+            <div class="container">
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">
+                            CONTINUER L’EXPLORATION
+                        </p>
+                        <h2>
+                            D’autres idées.<br /><span class="muted">
+                                D’autres projets à découvrir.
+                            </span>
+                        </h2>
+                    </div><a class="btn btn-outline-light" href="{{ path('app_home') }}#projects">
+                        Toutes les réalisations <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+                <div class="projects-grid">
+                    {% for other in related %}
+                        {% include 'components/project_card.html.twig' with { project: other } %}
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+    {% endif %}
 {% endblock %}

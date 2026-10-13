@@ -1,15 +1,14 @@
 services:
   portfolio_database:
-    image: mysql:8.4
+    image: mariadb:11.4
     environment:
-      MYSQL_DATABASE: portfolio
-      MYSQL_USER: portfolio
-      MYSQL_PASSWORD: ${PORTFOLIO_DB_PASSWORD:?Set PORTFOLIO_DB_PASSWORD}
-      MYSQL_ROOT_PASSWORD: ${PORTFOLIO_DB_ROOT_PASSWORD:?Set PORTFOLIO_DB_ROOT_PASSWORD}
-    ports: ["127.0.0.1:3310:3306"]
-    volumes: ["portfolio_mysql:/var/lib/mysql"]
+      MARIADB_DATABASE: portfolio
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_ROOT_HOST: "%"
+    ports: ["127.0.0.1:3307:3306"]
+    volumes: ["portfolio_mariadb:/var/lib/mysql"]
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 5s
       retries: 20
   portfolio_mailer:
@@ -25,7 +24,7 @@ services:
       APP_ENV: dev
       APP_DEBUG: 1
       APP_SECRET: ${APP_SECRET:?Set APP_SECRET}
-      DATABASE_URL: "mysql://portfolio:${PORTFOLIO_DB_PASSWORD}@portfolio_database:3306/portfolio?serverVersion=8.4.0&charset=utf8mb4"
+      DATABASE_URL: "mysql://root:root@portfolio_database:3306/portfolio?serverVersion=11.4.0-MariaDB&charset=utf8mb4"
       MAILER_DSN: smtp://mailhog:1025
       CONTACT_FROM: ${CONTACT_FROM:-portfolio@example.test}
       CONTACT_TO: ${CONTACT_TO:-kevin@example.test}
@@ -38,4 +37,4 @@ networks:
     external: true
     name: vite-gourmand_backend
 volumes:
-  portfolio_mysql:
+  portfolio_mariadb:

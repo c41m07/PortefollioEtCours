@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "vite-gourmand",
+    "url": "http://localhost/",
+    "capturedAt": "2026-10-13T17:15:11.513Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "notes": "Actual local application; Symfony development toolbar hidden for capture."
+  },
+  {
+    "slug": "memory-game",
+    "url": "http://memory-game.localhost/",
+    "capturedAt": "2026-10-13T17:15:15.346Z",
+    "viewport": {
+      "width": 900,
+      "height": 680
+    },
+    "notes": "A matched pair obtained by clicking the actual game. Noto Color Emoji loaded temporarily for the Linux capture; game sources unchanged."
+  },
+  {
+    "slug": "cv-perso",
+    "url": "http://cv.localhost/",
+    "capturedAt": "2026-10-13T17:15:16.184Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "notes": "Existing test portrait and empty sections; no private contact details in this viewport."
+  },
+  {
+    "slug": "diablo-frame",
+    "url": "http://diablof.localhost/",
+    "capturedAt": "2026-10-13T17:15:16.989Z",
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "notes": "Actual local application; Symfony development toolbar hidden for capture."
+  }
+]

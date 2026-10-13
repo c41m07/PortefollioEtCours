@@ -8,15 +8,24 @@ $border: #313246;
 $primary: $accent;
 $body-bg: $night;
 $body-color: $text;
-$font-family-sans-serif: 'Segoe UI', system-ui, -apple-system, sans-serif;
-$border-radius: .7rem;
+$font-family-sans-serif:
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
+$border-radius: 0.7rem;
 $border-color: $border;
 $input-bg: $secondary-surface;
 $input-color: $text;
 $input-border-color: $border;
 $input-focus-border-color: $accent;
 $input-placeholder-color: $muted;
-$container-max-widths: (sm: 540px, md: 720px, lg: 960px, xl: 1140px, xxl: 1240px);
-
+$container-max-widths: (
+    sm: 540px,
+    md: 720px,
+    lg: 960px,
+    xl: 1140px,
+    xxl: 1240px,
+);
 $body-bg-dark: $night;
 $body-color-dark: $text;

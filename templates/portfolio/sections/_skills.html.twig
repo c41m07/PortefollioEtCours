@@ -1,0 +1,53 @@
+<section class="section section-surface" id="skills">
+    <div class="container">
+        <div class="section-heading section-heading--right" data-controller="reveal">
+            <div>
+                <p class="eyebrow">
+                    02 / COMPÉTENCES
+                </p>
+                <h2>Les bons outils.<br /><span class="muted">Pour les bonnes idées.</span></h2>
+            </div>
+            <p>
+                Une approche complète du web,<br />du serveur à l’expérience utilisateur.
+            </p>
+        </div>
+        <div class="skills-grid">
+            {% for group in profile.skill_groups %}
+                <article class="skill-card" data-controller="reveal">
+                    <span class="skill-icon" aria-hidden="true">
+                        {% include 'components/skill_icon.html.twig' with {
+                            icon: group.icon
+                        } only %}
+                    </span>
+                    <h3>{{ group.title }}</h3>
+                    {% if group.description is defined %}
+                        <p class="skill-description">
+                            {{ group.description }}
+                        </p>
+                    {% endif %}
+                    <ul class="technology-grid" aria-label="Technologies {{ group.title }}">
+                        {% for item in group.items %}
+                            <li class="technology-tile">
+                                <span>{{ item }}</span>
+                                <img
+                                    src="{{
+                                    asset(
+                                        profile.technology_icons[item]|default(
+                                            'icons/interface/code.svg'
+                                        )
+                                    )
+                                    }}"
+                                    alt=""
+                                    aria-hidden="true"
+                                    width="32"
+                                    height="32"
+                                    loading="lazy"
+                                />
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>

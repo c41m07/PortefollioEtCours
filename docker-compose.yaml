@@ -1,5 +1,6 @@
 services:
   database:
+    profiles: [legacy]
     image: mariadb
     container_name: portefolliocours
     environment:

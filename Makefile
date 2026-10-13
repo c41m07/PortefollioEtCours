@@ -1,20 +1,10 @@
-DOCKER_COMPOSE = docker-compose
-
-upgrade: ## Upgrade containers
-	$(DOCKER_COMPOSE) stop
-	$(DOCKER_COMPOSE) build
-	$(DOCKER_COMPOSE) up -d
-
-boot: ## Start containers
-	$(DOCKER_COMPOSE) up -d
-
-stop: ## Stop containers
-	$(DOCKER_COMPOSE) stop
-
+# Compatibility aliases now start/stop the active portfolio only.
+upgrade: portfolio-up
+boot: portfolio-up
+stop: portfolio-stop
 
 # Dedicated portfolio services; legacy database targets above are preserved.
-PORTFOLIO_COMPOSE = docker compose --env-file .env.local -f compose.portfolio.yaml -p kevin-portfolio
-PORTFOLIO_WEB_COMPOSE = docker compose -f compose.traefik.yaml -p portefollioetcours
+PORTFOLIO_COMPOSE = docker compose --env-file .env.local -f compose.portfolio.yaml -f compose.traefik.yaml -p portefollioetcours
 TEST_ENV = APP_ENV=test DATABASE_URL='sqlite:///%kernel.project_dir%/var/external-project-tests.db'
 
 .PHONY: install setup portfolio-up portfolio-stop serve migrate assets watch test test-browser check admin
@@ -26,9 +16,7 @@ setup:
 	$(MAKE) portfolio-up migrate assets
 portfolio-up:
 	$(PORTFOLIO_COMPOSE) up -d --build --wait
-	COMPOSE_IGNORE_ORPHANS=true $(PORTFOLIO_WEB_COMPOSE) up -d --no-deps web
 portfolio-stop:
-	$(PORTFOLIO_WEB_COMPOSE) stop web
 	$(PORTFOLIO_COMPOSE) stop
 serve:
 	php -S 127.0.0.1:8000 -t public
@@ -55,3 +43,14 @@ check:
 	php bin/console doctrine:schema:validate
 	php bin/console doctrine:migrations:status
 	vendor/bin/php-cs-fixer fix --dry-run --sequential --using-cache=no
+
+.PHONY: catalog-import
+catalog-import:
+	php bin/console app:import-project-catalog
+
+.PHONY: format-front lint-front
+format-front:
+	npm run format
+lint-front:
+	npm run lint
+	php bin/console lint:twig templates

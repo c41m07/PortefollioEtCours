@@ -39,7 +39,7 @@ final class ProjectCrudController extends AbstractCrudController
         yield AssociationField::new('category', 'Catégorie');
         yield AssociationField::new('technologies', 'Technologies')->setRequired(false)->hideOnIndex();
         yield ImageField::new('featuredImage', 'Couverture')->keepReplacedFile()->setBasePath('/')->setUploadDir('public')->setUploadedFileNamePattern('uploads/[uuid].[extension]')
-            ->setFileConstraints(new Image(maxSize: '5M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], maxWidth: 6000, maxHeight: 6000))->hideOnIndex();
+            ->setFileConstraints(new Image(maxSize: '5M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'], maxWidth: 6000, maxHeight: 6000));
         foreach (['description' => 'Présentation', 'context' => 'Contexte', 'objectives' => 'Objectifs', 'features' => 'Fonctionnalités', 'architecture' => 'Architecture technique', 'challenges' => 'Difficultés', 'solutions' => 'Solutions', 'skills' => 'Compétences développées'] as $field => $label) {
             yield TextareaField::new($field, $label)->hideOnIndex()->setRequired(false)->setHelp('Texte simple ; les sauts de ligne sont conservés.');
         }

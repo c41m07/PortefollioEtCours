@@ -1,3 +1,5 @@
+import { HtmlValidate } from 'html-validate';
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 test('admin-managed external projects and keyboard filters', async ({ page }) => {
     test.skip(!process.env.PORTFOLIO_TEST_LOCAL_ADMIN_PASSWORD, 'Supply the local administrator password to create temporary browser fixtures.');
@@ -96,6 +98,10 @@ test('desktop visual capture and protected administration', async ({ page }) => 
 });
 test('successful SMTP contact is delivered to the local inbox', async ({ page, request }) => {
     test.skip(!process.env.PORTFOLIO_MAILHOG_URL, 'Set PORTFOLIO_MAILHOG_URL to test local SMTP delivery.');
+    const inboxUrl = new URL('/api/v2/messages', process.env.PORTFOLIO_MAILHOG_URL);
+    const inboxHost = inboxUrl.host;
+    // Chromium resolves *.localhost itself; Node needs a loopback address.
+    if (inboxUrl.hostname.endsWith('.localhost')) inboxUrl.hostname = '127.0.0.1';
     const marker = `Portfolio browser delivery ${Date.now()}`;
     await page.goto('/');
     await page.getByLabel('Votre nom', { exact: true }).fill('Browser delivery test');
@@ -105,7 +111,7 @@ test('successful SMTP contact is delivered to the local inbox', async ({ page, r
     await page.getByRole('button', { name: 'Envoyer mon message' }).click();
     await expect(page.locator('.alert-success')).toContainText('Votre message a été envoyé');
     await expect.poll(async () => {
-        const list = await (await request.get(`${process.env.PORTFOLIO_MAILHOG_URL}/api/v2/messages`)).json();
+        const list = await (await request.get(inboxUrl.href, { headers: { Host: inboxHost } })).json();
         return list.items.some(message => {
             const body = message.Content.Body.replace(/=\r?\n/g, '').replace(/=([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
             return body.includes(marker);
@@ -131,4 +137,78 @@ test('local administrator alias can log in and log out', async ({ page }) => {
     await page.getByRole('button', { name: /admin@portfolio\.localhost/ }).first().click();
     await page.getByRole('button', { name: 'Se déconnecter' }).first().click();
     await page.goto('/admin'); await expect(page).toHaveURL(/\/connexion$/);
+});
+
+test('real project screenshots, technology logos and alternating headings', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto('/');
+    for (const [name, url] of [['Vite & Gourmand', 'http://localhost/'], ['Mémo Game', 'http://memory-game.localhost/'], ['CV perso', 'http://cv.localhost/'], ['Diablo Frame Lab', 'http://diablof.localhost/']]) {
+        const card = page.locator('.project-card').filter({ has: page.getByRole('link', { name, exact: true }) });
+        await expect(card.getByRole('link', { name, exact: true })).toHaveAttribute('href', url);
+        const image = card.locator('img');
+        await image.scrollIntoViewIfNeeded();
+        await expect.poll(() => image.evaluate(element => element.complete && element.naturalWidth > 0)).toBe(true);
+    }
+    const cards = await page.locator('.project-card').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+    expect(cards).toHaveLength(4);
+    expect(Math.max(...cards) - Math.min(...cards)).toBeLessThan(2);
+    await expect(page.getByRole('link', { name: 'Connexion', exact: true })).toHaveAttribute('href', '/connexion');
+    await page.locator('#skills').scrollIntoViewIfNeeded();
+    await expect(page.locator('.technology-tile img')).toHaveCount(14);
+    expect(await page.locator('.technology-tile img').evaluateAll(images => images.every(image => image.naturalWidth > 0))).toBe(true);
+    const about = await page.locator('#about h2').boundingBox();
+    const skills = await page.locator('#skills h2').boundingBox();
+    const projects = await page.locator('#projects h2').boundingBox();
+    const journey = await page.locator('#journey h2').boundingBox();
+    expect(skills.x).toBeGreaterThan(about.x + 150);
+    expect(journey.x).toBeGreaterThan(projects.x + 150);
+    const tile = page.locator('.technology-tile').filter({ hasText: 'Docker' });
+    const name = await tile.locator('span').boundingBox(); const icon = await tile.locator('img').boundingBox();
+    expect(icon.y).toBeGreaterThan(name.y + name.height);
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect(Math.abs((await page.locator('#skills h2').boundingBox()).x - (await page.locator('#about h2').boundingBox()).x)).toBeLessThan(2);
+});
+
+test('editor types coloured code and respects reduced motion', async ({ page }) => {
+    await page.goto('/');
+    const editor = page.locator('.editor-window');
+    await expect(editor).toHaveClass(/is-typing/);
+    const initial = await editor.locator('.editor-character.is-written').count();
+    await expect.poll(() => editor.locator('.editor-character.is-written').count()).toBeGreaterThan(initial);
+    await expect(editor).not.toHaveClass(/is-typing/, { timeout: 10000 });
+    await expect(editor.locator('code .purple').first()).toBeVisible();
+    const completed = await editor.locator('code').innerText();
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(editor.locator('.editor-character')).toHaveCount(0);
+    await expect(editor.locator('code')).toHaveText(completed);
+    await page.reload();
+    await expect(editor).not.toHaveClass(/is-typing/);
+    await expect(editor.locator('code')).toContainText('final class');
+});
+
+test('public Twig pages generate valid HTML5', async ({ page }) => {
+    const validator = new HtmlValidate(JSON.parse(readFileSync(new URL('../../.htmlvalidate.json', import.meta.url), 'utf8')));
+    await page.goto('/');
+    const projectPaths = await page.locator('.project-detail-link').evaluateAll(links => links.map(link => new URL(link.href).pathname));
+    for (const route of ['/', '/connexion', '/mentions-legales', ...new Set(projectPaths)]) {
+        const response = await page.goto(route);
+        expect(response.ok()).toBe(true);
+        const report = await validator.validateString(await response.text(), 'portfolio-rendered.html');
+        const errors = report.results.flatMap(result => result.messages.map(message => `${route}:${message.line} ${message.ruleId}: ${message.message}`));
+        expect(errors).toEqual([]);
+    }
+});
+
+test('mobile menu remains usable without IntersectionObserver', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.addInitScript(() => { delete window.IntersectionObserver; });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await page.goto('/');
+    await page.getByRole('button', { name: /Menu/ }).click();
+    await expect(page.getByRole('link', { name: 'À propos', exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: /Menu/ })).toHaveAttribute('aria-expanded', 'false');
+    expect(errors).toEqual([]);
 });

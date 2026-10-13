@@ -1,2 +1,11 @@
 {% extends '@!EasyAdmin/layout.html.twig' %}
-{% block user_menu %}<form action="{{ path('app_logout') }}" method="post"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button type="submit" class="btn btn-secondary w-100">Se déconnecter</button></form>{% endblock %}
+{% block user_menu %}
+    <form action="{{ path('app_logout') }}" method="post">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}" /><button
+            type="submit"
+            class="btn btn-secondary w-100"
+        >
+            Se déconnecter
+        </button>
+    </form>
+{% endblock %}

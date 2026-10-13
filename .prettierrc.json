@@ -1,0 +1,10 @@
+{
+    "plugins": ["@zackad/prettier-plugin-twig"],
+    "tabWidth": 4,
+    "printWidth": 100,
+    "singleQuote": true,
+    "trailingComma": "all",
+    "endOfLine": "lf",
+    "twigSingleQuote": true,
+    "twigAlwaysBreakObjects": false
+}

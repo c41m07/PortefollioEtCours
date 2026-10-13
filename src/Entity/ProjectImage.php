@@ -57,7 +57,7 @@ class ProjectImage
 
     public function setImagePath(string $imagePath): self
     {
-        $this->imagePath = $imagePath;
+        $this->imagePath = ltrim($imagePath, '/');
 
         return $this;
     }

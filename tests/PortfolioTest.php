@@ -36,13 +36,63 @@ final class PortfolioTest extends WebTestCase
         $this->browser->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertSelectorCount(1, 'h1');
+        self::assertSelectorExists('nav a.nav-login[href="/connexion"]');
         self::assertSelectorCount(3, '.project-card');
         self::assertSelectorExists('form input[name="contact[_token]"]');
         self::assertSelectorExists('.project-card h3 a[href="http://external-project.localhost"]');
+        self::assertSelectorExists('.project-detail-link[href="/projets/test-alpha"]');
         $this->browser->request('GET', '/projets/test-alpha');
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('h1', 'Test Alpha');
         self::assertSelectorExists('#architecture');
+    }
+
+    public function testAdminOverviewAndGalleryIncludeProjectCovers(): void
+    {
+        $project = $this->em->getRepository(Project::class)->findOneBy(['slug' => 'test-alpha']);
+        $project->setFeaturedImage('/images/memory-game.jpg');
+        $user = (new User())->setEmail('gallery-admin@example.test')->setPassword('test-only');
+        $this->em->persist($user);
+        $this->em->flush();
+        $this->browser->loginUser($user);
+        $this->browser->request('GET', '/admin');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorCount(4, '.admin-stat');
+        self::assertSelectorExists('.admin-media-card img[src="/images/memory-game.jpg"]');
+        $this->browser->request('GET', '/admin/project-image');
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('#covers-title', 'Images de couverture');
+        self::assertSelectorExists('.admin-media-card img[src="/images/memory-game.jpg"]');
+        self::assertSelectorTextContains('.admin-media-caption', 'Test Alpha');
+        $this->browser->click($this->browser->getCrawler()->filter('.admin-media-card a')->link());
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('input[name="Project[title]"][value="Test Alpha"]');
+    }
+
+    public function testProjectCoverUploadSurvivesEditingWithoutAnotherUpload(): void
+    {
+        $user = (new User())->setEmail('cover-admin@example.test')->setPassword('test-only');
+        $this->em->persist($user);
+        $this->em->flush();
+        $project = $this->em->getRepository(Project::class)->findOneBy(['slug' => 'test-alpha']);
+        $this->browser->loginUser($user);
+        $path = '/admin/project/'.$project->getId().'/edit';
+        $this->browser->request('GET', $path);
+        $this->browser->submitForm('Save changes', ['Project[featuredImage][file]' => __DIR__.'/Fixtures/pixel.png']);
+        self::assertResponseRedirects();
+        $project = $this->em->getRepository(Project::class)->findOneBy(['slug' => 'test-alpha']);
+        $cover = $project->getFeaturedImage();
+        self::assertStringStartsWith('uploads/', $cover);
+        try {
+            self::assertFileExists(dirname(__DIR__).'/public/'.$cover);
+            $this->browser->request('GET', $path);
+            $this->browser->submitForm('Save changes', ['Project[summary]' => 'Edited while keeping the uploaded cover.']);
+            self::assertResponseRedirects();
+            $project = $this->em->getRepository(Project::class)->findOneBy(['slug' => 'test-alpha']);
+            self::assertSame($cover, $project->getFeaturedImage());
+        } finally {
+            unlink(dirname(__DIR__).'/public/'.$cover);
+        }
     }
 
     public function testUnpublishedProjectIsHiddenEverywhere(): void
@@ -183,6 +233,8 @@ final class PortfolioTest extends WebTestCase
         self::assertCount(1, $validator->validate($project));
         $project->setDemoUrl('javascript:alert(1)');
         self::assertGreaterThan(0, count($validator->validate($project)));
+        $project->setDemoUrl('http://localhost/');
+        self::assertCount(0, $validator->validate($project));
         $project->setDemoUrl('http://orvion.localhost');
         self::assertCount(0, $validator->validate($project));
         $project->setIsPublished(false)->setDemoUrl(null);
@@ -225,5 +277,24 @@ final class PortfolioTest extends WebTestCase
         } finally {
             (new \Symfony\Component\Filesystem\Filesystem())->remove($root);
         }
+    }
+
+    public function testApplicationCatalogImportIsIdempotentAndPreservesAdminEdits(): void
+    {
+        $tester = new \Symfony\Component\Console\Tester\CommandTester(new \App\Command\ImportProjectCatalogCommand(
+            $this->em,
+            self::getContainer()->get(\Symfony\Component\String\Slugger\SluggerInterface::class),
+            self::getContainer()->get(\Symfony\Component\Validator\Validator\ValidatorInterface::class),
+            dirname(__DIR__),
+        ));
+        self::assertSame(0, $tester->execute([]));
+        self::assertCount(7, $this->em->getRepository(Project::class)->findAll());
+        $project = $this->em->getRepository(Project::class)->findOneBy(['slug' => 'vite-gourmand']);
+        self::assertSame('http://localhost/', $project->getDemoUrl());
+        $project->setSummary('Administrator custom summary.');
+        $this->em->flush();
+        self::assertSame(0, $tester->execute([]));
+        self::assertCount(7, $this->em->getRepository(Project::class)->findAll());
+        self::assertSame('Administrator custom summary.', $project->getSummary());
     }
 }

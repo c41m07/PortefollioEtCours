@@ -74,7 +74,7 @@ class Project
     private ?string $githubUrl = null;
 
     #[ORM\Column(length: 500, nullable: true)]
-    #[Assert\Url(protocols: ['http', 'https'])]
+    #[Assert\Url(protocols: ['http', 'https'], requireTld: false)]
     #[Assert\Length(max: 500)]
     private ?string $demoUrl = null;
 
@@ -232,7 +232,7 @@ class Project
 
     public function setFeaturedImage(?string $featuredImage): self
     {
-        $this->featuredImage = $featuredImage;
+        $this->featuredImage = null === $featuredImage ? null : ltrim($featuredImage, '/');
 
         return $this;
     }

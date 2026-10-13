@@ -1,0 +1,59 @@
+<section class="section" id="projects" data-controller="project-filter">
+    <div class="container">
+        <div class="section-heading" data-controller="reveal">
+            <div>
+                <p class="eyebrow">
+                    03 / RÉALISATIONS
+                </p>
+                <h2>
+                    Des projets concrets.<br /><span class="muted">
+                        Des apprentissages durables.
+                    </span>
+                </h2>
+            </div>
+            <p>
+                Des applications à découvrir.<br />Explorez mes projets sur leurs sites.
+            </p>
+        </div>
+        <div class="filter-bar" role="group" aria-label="Filtrer les projets">
+            <button
+                type="button"
+                class="filter-button"
+                aria-pressed="true"
+                data-project-filter-target="button"
+                data-action="project-filter#filter"
+                data-category="all"
+            >
+                Tous les projets
+            </button>
+            {% set categories = [] %}
+            {% for project in projects %}
+                {% if project.category.slug not in categories %}
+                    {% set categories = categories|merge([project.category.slug]) %}
+                    <button
+                        type="button"
+                        class="filter-button"
+                        aria-pressed="false"
+                        data-project-filter-target="button"
+                        data-action="project-filter#filter"
+                        data-category="{{ project.category.slug }}"
+                    >
+                        {{ project.category.name }}
+                    </button>
+                {% endif %}
+            {% endfor %}
+        </div>
+        <p class="visually-hidden" aria-live="polite" data-project-filter-target="status">
+            {{ projects|length }} projets affichés
+        </p>
+        <div class="projects-grid">
+            {% for project in projects %}
+                {% include 'components/project_card.html.twig' with { project: project } only %}
+            {% else %}
+                <p>
+                    Les projets seront présentés ici prochainement.
+                </p>
+            {% endfor %}
+        </div>
+    </div>
+</section>
