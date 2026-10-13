@@ -49,3 +49,26 @@ build/
 .env.development.local
 .env.test.local
 .env.production.local
+
+# Symfony / secrets
+/vendor/
+/var/
+/public/build/
+/public/bundles/
+/public/uploads/
+/auth.json
+*.pem
+*.key
+/.phpunit.cache/
+
+###> symfony/webpack-encore-bundle ###
+/node_modules/
+/public/build/
+npm-debug.log
+yarn-error.log
+###< symfony/webpack-encore-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###

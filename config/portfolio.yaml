@@ -1,0 +1,14 @@
+availability: 'À l’écoute de nouvelles opportunités'
+photo: null
+cv: null
+links: []
+skill_groups:
+    - { title: Back-end, icon: '<?', items: [PHP, 'Symfony', 'API REST'] }
+    - { title: Front-end, icon: '</>', items: [HTML, CSS, JavaScript, Stimulus] }
+    - { title: 'Bases de données', icon: DB, items: [MySQL, Doctrine, SQL] }
+    - { title: Frameworks, icon: '{}', items: [Symfony, 'Bootstrap 5.3'] }
+    - { title: 'Outils de développement', icon: '$_', items: [Git, PhpStorm, Composer, 'Webpack Encore'] }
+    - { title: 'Qualité & méthodes', icon: '✓', items: [PHPUnit, Accessibilité, Responsive, 'Validation serveur'] }
+timeline:
+    - { period: Formation, title: 'Graduate Développeur Full Stack', organization: STUDI, description: 'Un parcours consacré au développement d’applications web, du front-end au back-end.' }
+    - { period: Pratique, title: 'Des idées aux applications', organization: 'Projets personnels', description: 'Conception d’interfaces, programmation JavaScript et construction progressive d’applications complètes.' }
