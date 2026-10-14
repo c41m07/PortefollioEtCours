@@ -124,4 +124,12 @@ Les mentions légales locales sont renseignées : éditeur Kévin Le Stang, héb
 
 ## Git et audit
 
-Branche : `feature/portfolio-redesign`. Aucun merge ou push automatique. Le bilan initial est dans `docs/AUDIT.md`, la validation dans `docs/VALIDATION.md`. Les ajouts Docker PostgreSQL des recettes Flex ont été sauvegardés localement sous `docs/generated-recipes/` avant restauration du Docker historique ; ils ne sont pas utilisés par le portfolio.
+Branche historique de la refonte : `feature/portfolio-redesign`. Aucun merge ou push automatique. Le bilan initial est dans `docs/AUDIT.md`, la validation dans `docs/VALIDATION.md`. Les ajouts Docker PostgreSQL des recettes Flex ont été sauvegardés localement sous `docs/generated-recipes/` avant restauration du Docker historique ; ils ne sont pas utilisés par le portfolio.
+
+## Workflow de développement commun
+
+Les commandes se lancent depuis la racine du projet dans Debian WSL. `make help` (ou `make` sans argument) affiche les commandes et leurs effets. `make check` ne corrige pas les sources. Les opérations de préparation, migrations, imports ou installation restent explicites et propres au projet.
+
+[Guide des commandes, différences conservées, formatage et conventions Git](docs/DEV-WORKFLOW.md).
+
+Les fins de ligne LF des fichiers de workflow sont stabilisées par `.gitattributes`, sans reformater les sources ni changer la configuration Git globale.
