@@ -1,0 +1,45 @@
+<section class="section" id="about" data-controller="reveal">
+    <div class="container about-grid">
+        <div>
+            <p class="eyebrow">
+                01 / À PROPOS
+            </p>
+            <h2>Curieux par nature.<br /><span class="muted">Développeur par passion.</span></h2>
+        </div>
+        <div class="about-copy">
+            <p class="lead">
+                J’aime comprendre comment les choses fonctionnent. Et surtout, comment les rendre
+                meilleures.
+            </p>
+            <p>
+                Je suis Kévin, développeur web Full Stack à Quimper. Ma formation Graduate Full
+                Stack chez STUDI accompagne mon parcours vers la création d’applications complètes,
+                du modèle de données à l’interface utilisateur.
+            </p>
+            <p>
+                Mon objectif : rejoindre une équipe où je pourrai contribuer à des projets utiles,
+                approfondir mes compétences et construire des expériences web fiables, accessibles
+                et agréables à utiliser.
+            </p>
+            <div class="about-details">
+                <span>⌖ Quimper, Bretagne</span>
+                <span>✦ Formation STUDI</span>
+            </div>
+            {% if profile.cv %}
+                <a class="btn btn-outline-light" href="{{ profile.cv }}" download>
+                    Télécharger mon CV ↓
+                </a>
+            {% endif %}
+            {% if profile.photo %}
+                <img
+                    class="profile-photo"
+                    src="{{ profile.photo }}"
+                    alt="Portrait professionnel de Kévin"
+                    loading="lazy"
+                    width="240"
+                    height="240"
+                />
+            {% endif %}
+        </div>
+    </div>
+</section>

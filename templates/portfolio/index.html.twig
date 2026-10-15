@@ -1,0 +1,32 @@
+{% extends 'base.html.twig' %}
+{% block head %}
+    <script type="application/ld+json">
+        {{
+            {
+                '@context': 'https://schema.org',
+                '@type': 'Person',
+                name: 'Kévin',
+                jobTitle: 'Développeur Web Full Stack',
+                url: url('app_home'),
+                address: {
+                    '@type': 'PostalAddress',
+                    addressLocality: 'Quimper',
+                    addressCountry: 'FR'
+                }
+            }
+                |json_encode(constant('JSON_HEX_TAG'))
+                |raw
+        }}
+    </script>
+{% endblock %}
+{% block body %}
+    {% include 'portfolio/sections/_hero.html.twig' with { profile: profile } only %}
+    {% include 'portfolio/sections/_about.html.twig' with { profile: profile } only %}
+    {% include 'portfolio/sections/_skills.html.twig' with { profile: profile } only %}
+    {% include 'portfolio/sections/_projects.html.twig' with { projects: projects } only %}
+    {% include 'portfolio/sections/_journey.html.twig' with { timeline: profile.timeline } only %}
+    {% include 'portfolio/sections/_contact.html.twig' with {
+        links: profile.links,
+        contact: contact
+    } only %}
+{% endblock %}

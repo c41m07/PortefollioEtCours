@@ -1,0 +1,27 @@
+<section class="section section-surface" id="journey" data-controller="reveal">
+    <div class="container journey-grid journey-grid--reverse">
+        <div>
+            <p class="eyebrow">
+                04 / PARCOURS
+            </p>
+            <h2>Toujours apprendre.<br /><span class="muted">Toujours construire.</span></h2>
+            <p class="section-intro">
+                Un parcours qui se construit avec curiosité, pratique et envie de progresser.
+            </p>
+        </div>
+        <ol class="timeline">
+            {% for entry in timeline %}
+                <li>
+                    <span class="timeline-period">{{ entry.period }}</span>
+                    <h3>{{ entry.title }}</h3>
+                    <p class="accent">
+                        {{ entry.organization }}
+                    </p>
+                    <p>
+                        {{ entry.description }}
+                    </p>
+                </li>
+            {% endfor %}
+        </ol>
+    </div>
+</section>

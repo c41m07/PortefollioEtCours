@@ -1,0 +1,62 @@
+<section class="section contact-section" id="contact">
+    <div class="container contact-grid">
+        <div data-controller="reveal">
+            <p class="eyebrow">
+                05 / CONTACT
+            </p>
+            <h2>
+                Et si on construisait<br /><span class="gradient-text">la suite ensemble ?</span>
+            </h2>
+            <p class="section-intro">
+                Une opportunité, une idée ou simplement l’envie d’échanger ? Je serai heureux de
+                découvrir votre projet.
+            </p>
+            <p class="contact-note">
+                <span aria-hidden="true">↗</span> Chaque conversation commence par un message.
+            </p>
+            {% for link in links %}
+                <a class="professional-link" href="{{ link.url }}" rel="noopener noreferrer">
+                    {{ link.label }} ↗
+                </a>
+            {% endfor %}
+        </div>
+        <div class="contact-panel">
+            {% for message in app.flashes('success') %}
+                <div
+                    class="alert alert-success"
+                    role="status"
+                    tabindex="-1"
+                    data-controller="feedback"
+                >
+                    {{ message }}
+                </div>
+            {% endfor %}
+            {% if contact.vars.submitted and not contact.vars.valid %}
+                <div
+                    class="alert alert-danger"
+                    role="alert"
+                    tabindex="-1"
+                    data-controller="feedback"
+                >
+                    Votre message n’a pas été envoyé. Vérifiez les informations ci-dessous.
+                </div>
+            {% endif %}
+            {{ form_start(contact, { action: path('app_home') ~ '#contact' }) }}
+            {{ form_errors(contact) }}
+            {{ form_row(contact.name) }}
+            {{ form_row(contact.email) }}
+            {{ form_row(contact.message) }}
+            {{ form_row(contact.website) }}
+            {{ form_row(contact.consent) }}
+            <p class="privacy-note">
+                Ces informations servent uniquement à vous répondre. <a
+                    href="{{ path('app_legal') }}#confidentialite"
+                >
+                    Traitement des données
+                </a>.
+            </p>
+            {{ form_row(contact.send) }}
+            {{ form_end(contact) }}
+        </div>
+    </div>
+</section>

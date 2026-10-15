@@ -1,0 +1,32 @@
+<div class="admin-media-grid">
+    {% for project in covers %}
+        <article class="admin-media-card">
+            <a
+                href="{{
+                ea_url().setController('App\\Controller\\Admin\\ProjectCrudController').setAction(
+                    'edit'
+                ).setEntityId(
+                    project.id
+                )
+                }}"
+            >
+                <img
+                    src="{{ asset(project.featuredImage|trim('/')) }}"
+                    alt="Couverture du projet {{ project.title }}"
+                    loading="lazy"
+                    width="480"
+                    height="300"
+                />
+                <div class="admin-media-caption">
+                    <span class="admin-kicker">Couverture</span><h3>{{ project.title }}</h3><span>
+                        Modifier le projet ↗
+                    </span>
+                </div>
+            </a>
+        </article>
+    {% else %}
+        <p class="admin-empty">
+            Aucune couverture ajoutée. Choisissez une image dans la fiche d’un projet.
+        </p>
+    {% endfor %}
+</div>

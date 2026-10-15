@@ -1,0 +1,115 @@
+{% extends 'base.html.twig' %}
+{% block title %}
+    Mentions légales & confidentialité · Kévin
+{% endblock %}
+{% block body %}
+    <article class="container legal-content section">
+        <p class="eyebrow">
+            INFORMATIONS DU SITE
+        </p>
+        <h1>Mentions légales<br />& confidentialité</h1>
+        <h2>Éditeur et responsable du site</h2>
+        <p>
+            Ce portfolio personnel est édité par Kévin Le Stang, développeur web Full Stack à
+            Quimper, France. Il présente son parcours et ses réalisations. Pour le contacter,
+            utilisez le <a href="{{ path('app_home') }}#contact">formulaire de contact</a>.
+        </p>
+        <h2>Hébergement et accès</h2>
+        {% if app.environment != 'prod' %}
+            <p>
+                Cette version est hébergée sur l’ordinateur de développement de l’éditeur, avec
+                Docker et Traefik. L’adresse <code>portfolio.localhost</code> est une adresse de développement
+                locale ; aucun domaine public ni hébergeur externe n’est utilisé pour cette version.
+            </p>
+            <p>
+                Le formulaire envoie les messages à MailHog, la boîte de test locale partagée avec
+                le projet Vite & Gourmand. Aucun e-mail n’est transmis à un destinataire extérieur
+                par cette configuration. Utilisez des données fictives pour les essais.
+            </p>
+        {% else %}
+            <p>
+                Les coordonnées de l’hébergeur de cette version doivent correspondre à
+                l’infrastructure de publication effectivement choisie par l’éditeur.
+            </p>
+        {% endif %}
+        <h2>Contenus et propriété intellectuelle</h2>
+        <p>
+            Les cartes présentent les projets renseignés par l’éditeur et dirigent vers leurs sites
+            externes. Les études de cas complémentaires décrivent les informations saisies dans
+            l’administration. Les anciens exemples sont conservés dans une archive locale privée et
+            ne sont plus présentés comme des réalisations actives.
+        </p>
+        <p>
+            Les marques, bibliothèques et technologies citées appartiennent à leurs titulaires
+            respectifs. Les médias repris des anciens projets sont conservés dans ce contexte de
+            développement ; leur présence ne constitue pas une attestation de droits de diffusion
+            pour une publication publique.
+        </p>
+        <h2 id="confidentialite">Données personnelles et formulaire</h2>
+        <p>
+            Kévin Le Stang est responsable du traitement des informations saisies dans le
+            formulaire. Le nom, l’adresse e-mail et le message sont nécessaires pour traiter la
+            demande et y répondre. Le traitement repose sur le consentement donné par la case du
+            formulaire. Sans ces informations ou ce consentement, l’envoi ne peut pas aboutir.
+        </p>
+        <p>
+            Le portfolio ne conserve pas les messages dans sa base de données et ne journalise pas
+            leur contenu ni les coordonnées saisies. Les messages sont destinés à l’éditeur ; ils ne
+            sont pas utilisés pour de la prospection ni transmis à un service de mesure d’audience.
+        </p>
+        {% if app.environment != 'prod' %}
+            <p>
+                En local, les messages de test sont conservés dans la mémoire du conteneur MailHog
+                jusqu’à leur suppression depuis sa boîte de test ou au redémarrage de ce conteneur.
+                Cette boîte est partagée avec Vite & Gourmand : les personnes ayant accès à cet
+                environnement de développement peuvent consulter les messages des deux projets.
+                L’application ne supprime pas automatiquement les messages de l’autre projet.
+            </p>
+        {% else %}
+            <p>
+                La durée de conservation dans la boîte de réception et les paramètres du fournisseur
+                de messagerie doivent être renseignés lors de la mise en ligne.
+            </p>
+        {% endif %}
+        <p>
+            L’adresse IP intervient dans la protection contre les envois abusifs : trois tentatives
+            de contact sont autorisées par période de quinze minutes. Des sessions et mécanismes de
+            sécurité permettent la protection CSRF et l’authentification administrateur.
+        </p>
+        <h2>Vos droits et point de contact</h2>
+        <p>
+            Vous pouvez demander l’accès à vos informations, leur rectification, leur effacement, la
+            limitation du traitement ou le retrait de votre consentement, en précisant votre demande
+            dans le formulaire de contact. Le retrait du consentement ne remet pas en cause le
+            traitement antérieur à ce retrait. Vous pouvez également adresser une réclamation à la <a
+                href="https://www.cnil.fr/fr/saisir-la-cnil"
+            >
+                CNIL
+            </a>.
+        </p>
+        <h2>Cookies et services tiers</h2>
+        <p>
+            Le site ne charge ni publicité ni outil de mesure d’audience. Les cookies et sessions
+            utilisés servent aux fonctionnalités et à la sécurité. Les liens externes ne sont
+            consultés que si vous les ouvrez ; les démonstrations historiques ne sont pas intégrées
+            automatiquement.
+        </p>
+        <h2>Informations personnelles publiées</h2>
+        <p>
+            Les informations présentées sont limitées à l’identité professionnelle, à la
+            localisation à Quimper, à la formation et aux projets documentés. Le CV historique, sa
+            capture, la photo de test, l’adresse postale et les coordonnées privées restent hors de
+            la racine publique. Aucun lien de profil professionnel n’est inventé à partir des liens
+            génériques de l’ancien site.
+        </p>
+        <h2>Accessibilité</h2>
+        <p>
+            Le site prévoit une navigation au clavier, des focus visibles et le respect de la
+            réduction des animations. Les contrôles automatisés exécutés ne constituent pas un audit
+            complet ; aucune conformité RGAA n’est déclarée.
+        </p>
+        <p class="privacy-note">
+            Dernière mise à jour : 13 octobre 2026.
+        </p>
+    </article>
+{% endblock %}

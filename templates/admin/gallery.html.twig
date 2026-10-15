@@ -1,0 +1,27 @@
+{% extends '@EasyAdmin/crud/index.html.twig' %}
+{% block main %}
+    <section class="admin-panel" aria-labelledby="covers-title">
+        <div class="admin-section-heading">
+            <div>
+                <p class="admin-kicker">
+                    Les visuels de vos projets
+                </p>
+                <h2 id="covers-title">Images de couverture</h2>
+            </div><span class="admin-count">{{ covers|length }} images</span>
+        </div>
+        <p>
+            Ces images apparaissent sur les cartes du portfolio. Pour les remplacer, ouvrez la fiche
+            du projet correspondant.
+        </p>
+        {% include 'admin/_covers.html.twig' %}
+    </section>
+    <div class="admin-section-heading">
+        <div>
+            <h2>Images supplémentaires</h2>
+            <p>
+                Ajoutez ici les captures qui complètent la fiche détaillée d’un projet.
+            </p>
+        </div>
+    </div>
+    {{ parent() }}
+{% endblock %}

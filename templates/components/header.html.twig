@@ -1,0 +1,50 @@
+<header class="site-header" data-controller="navbar" data-action="scroll@window->navbar#scroll">
+    <nav class="container navigation" aria-label="Navigation principale">
+        <a class="brand" href="{{ path('app_home') }}" aria-label="Kévin, accueil">
+            <span class="brand-symbol" aria-hidden="true">k<span>.</span></span><span>Kévin<span class="brand-detail">/
+                    développeur</span></span>
+        </a>
+        <button
+            class="nav-toggle"
+            type="button"
+            aria-controls="main-nav"
+            aria-expanded="true"
+            data-navbar-target="toggle"
+            data-action="navbar#toggle"
+        >
+            Menu <span aria-hidden="true">≡</span>
+        </button>
+        <div id="main-nav" class="nav-links" data-navbar-target="menu">
+            {% for anchor, label in {
+                about: 'À propos',
+                skills: 'Compétences',
+                projects: 'Projets',
+                journey: 'Parcours'
+            } %}
+                <a
+                    href="{{ path('app_home') }}#{{ anchor }}"
+                    data-navbar-target="link"
+                    data-action="navbar#close"
+                >
+                    {{ label }}
+                </a>
+            {% endfor %}
+            <a
+                class="nav-login"
+                href="{{ path('app_login') }}"
+                data-navbar-target="link"
+                data-action="navbar#close"
+            >
+                Connexion
+            </a>
+            <a
+                class="nav-contact"
+                href="{{ path('app_home') }}#contact"
+                data-navbar-target="link"
+                data-action="navbar#close"
+            >
+                Discutons <span aria-hidden="true">↗</span>
+            </a>
+        </div>
+    </nav>
+</header>

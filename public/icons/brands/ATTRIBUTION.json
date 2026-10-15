@@ -1,0 +1,135 @@
+[
+  {
+    "title": "PHP",
+    "slug": "php",
+    "source": "https://php.net/download-logos.php",
+    "license": "CC-BY-SA-4.0",
+    "hex": "777BB4"
+  },
+  {
+    "title": "Symfony",
+    "slug": "symfony",
+    "source": "https://symfony.com/logo",
+    "license": "CC0-1.0",
+    "hex": "000000"
+  },
+  {
+    "title": "HTML5",
+    "slug": "html5",
+    "source": "https://www.w3.org/html/logo/",
+    "license": "CC0-1.0",
+    "hex": "E34F26"
+  },
+  {
+    "title": "CSS",
+    "slug": "css",
+    "source": "https://github.com/CSS-Next/logo.css/blob/bacc20878227204b283c68a6b935f8279e06b0cd/css.svg",
+    "license": "CC0-1.0",
+    "hex": "663399"
+  },
+  {
+    "title": "JavaScript",
+    "slug": "javascript",
+    "source": "https://github.com/voodootikigod/logo.js/blob/1544bdeed6d618a6cfe4f0650d04ab8d9cfa76d9/js.svg",
+    "license": "MIT",
+    "hex": "F7DF1E"
+  },
+  {
+    "title": "Stimulus",
+    "slug": "stimulus",
+    "source": "https://stimulus.hotwire.dev",
+    "license": "CC0-1.0",
+    "hex": "77E8B9"
+  },
+  {
+    "title": "MySQL",
+    "slug": "mysql",
+    "source": "https://www.mysql.com/about/legal/logos.html",
+    "license": "CC0-1.0",
+    "hex": "4479A1"
+  },
+  {
+    "title": "Doctrine",
+    "slug": "doctrine",
+    "source": "https://www.doctrine-project.org",
+    "license": "CC0-1.0",
+    "hex": "FC6A31"
+  },
+  {
+    "title": "Bootstrap",
+    "slug": "bootstrap",
+    "source": "https://getbootstrap.com/docs/5.3/about/brand",
+    "license": "MIT",
+    "hex": "7952B3"
+  },
+  {
+    "title": "Sass",
+    "slug": "sass",
+    "source": "https://sass-lang.com/styleguide/brand",
+    "license": "CC-BY-NC-SA-3.0",
+    "hex": "CC6699"
+  },
+  {
+    "title": "Git",
+    "slug": "git",
+    "source": "https://git-scm.com/community/logos",
+    "license": "CC-BY-3.0",
+    "hex": "F03C2E"
+  },
+  {
+    "title": "PhpStorm",
+    "slug": "phpstorm",
+    "source": "https://www.jetbrains.com/company/brand/logos/",
+    "license": "CC0-1.0",
+    "hex": "000000"
+  },
+  {
+    "title": "Composer",
+    "slug": "composer",
+    "source": "https://getcomposer.org",
+    "license": "CC0-1.0",
+    "hex": "885630"
+  },
+  {
+    "title": "Webpack",
+    "slug": "webpack",
+    "source": "https://webpack.js.org/branding",
+    "license": "custom",
+    "hex": "8DD6F9"
+  },
+  {
+    "title": "MariaDB",
+    "slug": "mariadb",
+    "source": "https://mariadb.com/about-us/logos/",
+    "license": "CC0-1.0",
+    "hex": "003545"
+  },
+  {
+    "title": "PostgreSQL",
+    "slug": "postgresql",
+    "source": "https://wiki.postgresql.org/wiki/Logo",
+    "license": "CC0-1.0",
+    "hex": "4169E1"
+  },
+  {
+    "title": "Docker",
+    "slug": "docker",
+    "source": "https://www.docker.com/company/newsroom/media-resources",
+    "license": "CC0-1.0",
+    "hex": "2496ED"
+  },
+  {
+    "title": "SQLite",
+    "slug": "sqlite",
+    "source": "https://github.com/sqlite/sqlite/blob/43e862723ec680542ca6f608f9963c0993dd7324/art/sqlite370.eps",
+    "license": "CC0-1.0",
+    "hex": "003B57"
+  },
+  {
+    "title": "MongoDB",
+    "slug": "mongodb",
+    "source": "https://www.mongodb.com/pressroom",
+    "license": "CC0-1.0",
+    "hex": "47A248"
+  }
+]

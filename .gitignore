@@ -1,51 +1,66 @@
-mariadb/
-docker-compose.local.yaml
-.idea/
-
-# Node.js
-node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-
-# Logs
-logs/
-*.log
-pids/
-*.pid
-*.seed
-*.pid.lock
-
-# Dependency directories
-jspm_packages/
-
-# Optional npm cache directory
-.npm
-
-# Optional eslint cache
-.eslintcache
-
-# Optional REPL history
-.node_repl_history
-
-# IDEs and editors
-.vscode/
+# Local IDE settings
+/.idea/
+/.vscode/
 *.sublime-project
 *.sublime-workspace
 
-# OS-specific files
+# Local configuration and secrets (only defaults are versioned)
+.env
+.env.*
+!/.env
+!/.env.example
+!/.env.test
+/auth.json
+*.pem
+*.key
+
+# Dependencies
+vendor/
+node_modules/
+
+# Generated Symfony and frontend output
+/var/
+/public/build/
+/public/bundles/
+/dist/
+/build/
+
+# Admin media and private recovery copies: back up separately
+/public/uploads/
+/.local/
+/mariadb/
+/docker-compose.local.yaml
+/docs/generated-recipes/
+
+# Tests and reports
+/.phpunit.cache/
+/phpunit.xml
+/test-results/
+/playwright-report/
+/blob-report/
+/coverage/
+
+# Formatter and linter caches
+/.php-cs-fixer.php
+/.php-cs-fixer.cache
+.eslintcache
+.stylelintcache
+.prettiercache
+/.cache/
+
+# Local logs and package-manager files
+/logs/
+*.log
+*.pid
+*.seed
+*.pid.lock
+.npm/
+.node_repl_history
+
+# OS metadata
 .DS_Store
 Thumbs.db
 
-# Build directories
-dist/
-build/
-
-# Miscellaneous
-.env
-.env.*
-!.env.example
-.env.local
-.env.development.local
-.env.test.local
-.env.production.local
+# Fichiers temporaires WSL et éditeurs
+*:Zone.Identifier
+*~

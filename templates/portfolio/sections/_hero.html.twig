@@ -1,0 +1,57 @@
+<section class="hero" id="home">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <div class="availability">
+                <span aria-hidden="true"></span>{{ profile.availability }}
+            </div>
+            <p class="eyebrow">
+                QUIMPER, FRANCE <span aria-hidden="true">—</span> PORTFOLIO
+            </p>
+            <h1>
+                Moi, c’est Kévin.<br />Je donne vie<br /><span class="gradient-text">
+                    à vos idées.
+                </span>
+            </h1>
+            <p class="hero-role">
+                Développeur Web <strong>Full Stack</strong>
+            </p>
+            <p class="hero-description">
+                Du premier pixel à la dernière ligne de code, je construis des applications web
+                pensées pour celles et ceux qui les utilisent.
+            </p>
+            <div class="hero-actions">
+                <a class="btn btn-primary" href="#projects">
+                    Découvrir mes projets <span aria-hidden="true">↗</span>
+                </a>
+                <a class="btn btn-outline-light" href="#contact">Me contacter</a>
+            </div>
+            <p class="technology-line">
+                <span aria-hidden="true">&lt;/&gt;</span> Je développe avec
+                <span
+                    data-controller="typewriter"
+                    data-typewriter-words-value='["PHP & Symfony", "JavaScript & Stimulus", "Twig & SCSS", "Doctrine & MySQL"]'
+                >
+                    <span data-typewriter-target="text" aria-hidden="true">PHP & Symfony</span>
+                    <span class="visually-hidden">
+                        PHP, Symfony, JavaScript, Stimulus, Twig, SCSS, Doctrine et MySQL
+                    </span>
+                </span>
+            </p>
+        </div>
+        <div class="hero-art" role="img" aria-label="Illustration de code PHP">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            {% include 'components/editor_window.html.twig' only %}
+            <div class="floating-note">
+                <span aria-hidden="true">✦</span>
+                <div>
+                    Le détail fait la différence.<small>Code propre. Expérience soignée.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="container hero-bottom">
+        <span>BACK-END SOLIDE. FRONT-END SOIGNÉ.</span>
+        <a href="#about">Explorer le portfolio <span aria-hidden="true">↓</span></a>
+    </div>
+</section>

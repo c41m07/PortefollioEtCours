@@ -1,0 +1,65 @@
+projects:
+    - title: 'Vite & Gourmand'
+      slug: vite-gourmand
+      category: { name: 'Applications web', slug: applications-web }
+      url: http://localhost/
+      image: /images/vite-gourmand.jpg
+      featured: true
+      technologies: [PHP, Symfony, Twig, Doctrine, MariaDB, Bootstrap, JavaScript]
+      summary: 'Une application de traiteur : catalogue de menus, commandes et espaces client, employé et administrateur.'
+      description: 'Projet Symfony réalisé autour de l’activité de Vite & Gourmand. La capture présente l’accueil de l’application locale existante.'
+      context: 'Application de restauration développée dans le cadre du projet ECF STUDI, avec des parcours pour les visiteurs, clients, employés et administrateurs.'
+      objectives: 'Relier la présentation des menus, le parcours de commande et la gestion du contenu dans une application cohérente.'
+      features: "Catalogue de menus et filtres dynamiques\nParcours de commande et espace client\nGestion des menus et commandes depuis les espaces métier\nAuthentification et formulaire de contact"
+      architecture: 'Symfony 8 et PHP 8.4, templates Twig, entités et repositories Doctrine, base MariaDB, assets Bootstrap et JavaScript compilés avec Webpack Encore. Les contrôleurs sont organisés par parcours.'
+      challenges: 'Points techniques du projet : articuler les différents rôles, les données du catalogue et le cycle de commande. Le retour d’expérience personnel peut être précisé depuis l’administration.'
+      solutions: 'Organisation par espaces utilisateur et métier, services dédiés et validation Symfony. Une API de recherche alimente les filtres de menus.'
+      skills: 'Symfony, Doctrine, formulaires, gestion des rôles, interfaces Twig et intégration d’un parcours de commande.'
+    - title: 'Mémo Game'
+      slug: memory-game
+      category: { name: 'Jeux navigateur', slug: jeux-navigateur }
+      url: http://memory-game.localhost/
+      image: /images/memory-game.jpg
+      featured: false
+      technologies: [HTML, CSS, JavaScript, Docker]
+      summary: 'Un jeu de mémoire en JavaScript : retrouver les paires, suivre son temps et conserver les scores dans le navigateur.'
+      description: 'Jeu web sans framework, avec seize cartes et huit paires. La capture montre une paire retrouvée dans une partie locale.'
+      context: 'Projet de jeu de mémoire en HTML, CSS et JavaScript, disponible dans le dépôt memory_game.'
+      objectives: 'Construire une interaction simple autour des états des cartes, de la comparaison des paires et d’un chronomètre.'
+      features: "Mélange des seize cartes au début de la partie\nRetournement et comparaison des paires\nChronomètre et bouton Nouvelle partie\nHistorique local des vingt derniers scores, meilleur temps et moyenne"
+      architecture: 'JavaScript natif pour les événements et les états du jeu, grille CSS pour le plateau. Les scores sont conservés dans un cookie du navigateur. Le site est servi par un conteneur web.'
+      challenges: 'Points techniques visibles dans le code : bloquer les clics pendant une comparaison, arrêter le chronomètre à la victoire et réinitialiser une partie sans conserver d’ancien timer.'
+      solutions: 'États de partie explicites, nettoyage des timers et temporisations, reconstruction du plateau lors d’une nouvelle partie.'
+      skills: 'Événements JavaScript, manipulation du DOM, temporisations, stockage local et mise en page CSS.'
+    - title: 'CV perso'
+      slug: cv-perso
+      category: { name: 'Applications web', slug: applications-web }
+      url: http://cv.localhost/
+      image: /images/cv-perso.jpg
+      featured: false
+      technologies: [PHP, PDO, MariaDB, Bootstrap, CSS]
+      summary: 'Un CV administrable en PHP : présentation du parcours, rubriques en base de données et interface de gestion.'
+      description: 'Application PHP existante dédiée à un CV. Dans l’instance capturée, plusieurs rubriques sont encore vides et le portrait affiché est une image de test.'
+      context: 'Projet cv-php, construit avec PHP natif et une base de données pour gérer les différentes rubriques d’un CV.'
+      objectives: 'Séparer les données du parcours de la présentation et permettre leur ajout et modification depuis une interface dédiée.'
+      features: "Rubriques expérience, diplômes, langues, permis, intérêts et langages\nLecture des données avec PDO\nFormulaires d’ajout et de modification\nMise en page responsive avec Bootstrap"
+      architecture: 'Pages PHP et requêtes PDO, configuration des rubriques, tables dédiées au contenu. L’interface utilise Bootstrap 5.3 et une feuille CSS personnalisée ; les services locaux sont conteneurisés.'
+      challenges: 'Points techniques : construire des formulaires adaptés à plusieurs rubriques et relier les données stockées à une présentation cohérente. Les informations personnelles restent à compléter dans ce projet.'
+      solutions: 'Configuration des champs par rubrique et requêtes préparées pour les opérations d’écriture. La capture restitue le prototype sans inventer de données de parcours.'
+      skills: 'PHP natif, PDO, formulaires CRUD, organisation de données et personnalisation Bootstrap.'
+    - title: 'Diablo Frame Lab'
+      slug: diablo-frame
+      category: { name: 'Outils de calcul', slug: outils-calcul }
+      url: http://diablof.localhost/
+      image: /images/diablo-frame.jpg
+      featured: true
+      technologies: [PHP, Symfony, Twig, Doctrine, PostgreSQL, BCMath, Stimulus, SCSS]
+      summary: 'Un calculateur Diablo IV pour comparer les configurations, les frames, les paliers de vitesse d’attaque et les temps de recharge.'
+      description: 'Application Symfony dédiée à la comparaison de configurations Diablo IV. Le moteur de calcul reste côté PHP ; les limites et le statut estimatif des données sont documentés dans le projet.'
+      context: 'Projet diablo-frame-lab, avec interface Arsenal de Sanctuary et catalogue de compétences et de contextes d’animation.'
+      objectives: 'Présenter des calculs de cadence et de recharge, comparer deux configurations et conserver la distinction entre données documentées et estimations.'
+      features: "Sélection de la classe, compétence et contexte d’arme\nCalcul des frames, cadence et paliers selon les données disponibles\nCalcul du temps de recharge et comparaison A/B facultative\nModes de saisie normal et avancé\nActualisation des résultats et conservation locale des saisies"
+      architecture: 'Symfony 8.1, PHP 8.4 et BCMath pour les calculs décimaux, catalogue Doctrine sur PostgreSQL. Stimulus actualise des fragments Twig ; Bootstrap et SCSS structurent l’interface. Le formulaire GET fonctionne aussi sans JavaScript.'
+      challenges: 'Distinguer les sources, révisions, contextes d’armes et règles de cumul ; ne pas présenter une valeur inconnue comme un résultat validé.'
+      solutions: 'Moteurs PHP centralisés, validation des configurations et import de révisions de données. Les résultats restent indisponibles ou estimatifs lorsque les sources ne permettent pas de conclure.'
+      skills: 'Modélisation Doctrine, calculs décimaux, validation serveur, actualisation progressive avec Stimulus et restitution de données techniques.'

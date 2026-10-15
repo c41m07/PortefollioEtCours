@@ -1,0 +1,111 @@
+<section class="section section-surface" id="skills">
+    <div class="container">
+        <div class="section-heading section-heading--right" data-controller="reveal">
+            <div>
+                <p class="eyebrow">
+                    02 / COMPÉTENCES
+                </p>
+                <h2>Les bons outils.<br /><span class="muted">Pour les bonnes idées.</span></h2>
+            </div>
+            <p>
+                Une approche complète du web,<br />du serveur à l’expérience utilisateur.
+            </p>
+        </div>
+        <div class="skills-grid">
+            {% for group in profile.skill_groups %}
+                <article
+                    class="skill-card"
+                    data-controller="reveal skill-carousel"
+                    data-action="mouseenter->skill-carousel#enter mouseleave->skill-carousel#leave focusin->skill-carousel#focus focusout->skill-carousel#blur visibilitychange@document->skill-carousel#sync"
+                    aria-labelledby="skill-group-{{ loop.index }}"
+                >
+                    <span class="skill-icon" aria-hidden="true">
+                        {% include 'components/skill_icon.html.twig' with {
+                            icon: group.icon
+                        } only %}
+                    </span>
+                    <h3 id="skill-group-{{ loop.index }}">{{ group.title }}</h3>
+                    {% if group.description is defined %}
+                        <p class="skill-description">
+                            {{ group.description }}
+                        </p>
+                    {% endif %}
+                    <div class="skill-carousel-stage">
+                        <ul class="technology-grid" aria-label="Technologies {{ group.title }}">
+                            {% for item in group.items %}
+                                <li class="technology-tile" data-skill-carousel-target="slide">
+                                    <span>{{ item }}</span>
+                                    <img
+                                        src="{{
+                                        asset(
+                                            profile.technology_icons[item]|default(
+                                                'icons/interface/code.svg'
+                                            )
+                                        )
+                                        }}"
+                                        alt=""
+                                        aria-hidden="true"
+                                        width="64"
+                                        height="64"
+                                    />
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <div
+                            class="skill-carousel-controls"
+                            data-skill-carousel-target="controls"
+                            hidden
+                        >
+                            <button
+                                type="button"
+                                class="skill-carousel-arrow skill-carousel-arrow--previous"
+                                data-action="skill-carousel#previous"
+                                aria-label="Outil précédent — {{ group.title }}"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <path d="m14 6-6 6 6 6" />
+                                </svg>
+                            </button>
+                            <button
+                                type="button"
+                                class="skill-carousel-arrow skill-carousel-arrow--next"
+                                data-action="skill-carousel#next"
+                                aria-label="Outil suivant — {{ group.title }}"
+                            >
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                    focusable="false"
+                                >
+                                    <path d="m10 6 6 6-6 6" />
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                    <span
+                        class="visually-hidden"
+                        data-skill-carousel-target="status"
+                        aria-live="off"
+                        aria-atomic="true"
+                    >
+
+                    </span>
+                </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>

@@ -1,0 +1,61 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+{% block content_title %}
+    Vue d’ensemble
+{% endblock %}
+{% block main %}
+    <section class="admin-welcome">
+        <div>
+            <p class="admin-kicker">
+                Kévin / Espace de gestion
+            </p>
+            <h1>Vos projets, sous leur meilleur jour.</h1>
+            <p>
+                Organisez vos réalisations, soignez leurs visuels et choisissez ce que vous
+                souhaitez partager.
+            </p>
+        </div><a
+            class="btn btn-primary"
+            href="{{
+            ea_url().setController('App\\Controller\\Admin\\ProjectCrudController').setAction(
+                'new'
+            )
+            }}"
+        >
+            + Ajouter un projet
+        </a>
+    </section>
+    <div class="admin-stat-grid">
+        {% for key, label in {
+            projects: 'Projets au total',
+            published: 'Projets publiés',
+            drafts: 'Brouillons',
+            gallery: 'Images supplémentaires'
+        } %}
+            <article class="admin-stat">
+                <span>{{ label }}</span><strong>{{ statistics[key] }}</strong>
+            </article>
+        {% endfor %}
+    </div>
+    <section class="admin-panel">
+        <div class="admin-section-heading">
+            <div>
+                <p class="admin-kicker">
+                    Votre sélection visuelle
+                </p>
+                <h2>Les couvertures du portfolio</h2>
+            </div><a
+                class="btn btn-secondary"
+                href="{{
+                ea_url().setController(
+                    'App\\Controller\\Admin\\ProjectImageCrudController'
+                ).setAction(
+                    'index'
+                )
+                }}"
+            >
+                Ouvrir la galerie ↗
+            </a>
+        </div>
+        {% include 'admin/_covers.html.twig' %}
+    </section>
+{% endblock %}
